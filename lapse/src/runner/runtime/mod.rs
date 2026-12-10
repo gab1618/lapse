@@ -2,14 +2,19 @@ use crate::{Lapse, runner::Runner};
 use mlua::Lua;
 use std::fs;
 
+use json::LapseJsonApi;
 use lapse::LapseLuaApi;
 
+mod json;
 mod lapse;
 
 impl Runner {
   pub fn standalone() -> Self {
+    let runtime = Lua::new();
+    let _ = runtime.globals().set("Json", LapseJsonApi);
+
     Self {
-      runtime: Lua::new(),
+      runtime,
       hooks: Default::default(),
       default_scheme: "http://".to_string(),
     }
@@ -29,6 +34,7 @@ impl Runner {
 
     let lapse_api = LapseLuaApi::new(space.clone(), config);
     runtime.globals().set("Lapse", lapse_api)?;
+    runtime.globals().set("Json", LapseJsonApi)?;
 
     let hooks = env
       .hooks
