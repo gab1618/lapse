@@ -11,7 +11,7 @@ exclude = ["assets"]
 
 [dependencies]
 http = "1.4.2"
-mlua = { version = "0.12.0", features = ["lua54", "vendored", "async"] }
+mlua = { version = "0.12.0", features = ["lua54", "vendored", "async", "serde"] }
 reqwest = { version = "0.13.4", features = ["multipart", "stream", "cookies"] }
 serde = { workspace = true }
 serde_json = "1.0.150"

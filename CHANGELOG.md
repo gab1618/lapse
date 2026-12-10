@@ -20,6 +20,7 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Ls: show method and url for endpoints
 - Log: show only body on details command with the flag `--body`
 - Send: require confirmation before actualy sending the request
+- Json encoding and decoding utils
 
 ### Removed
 
