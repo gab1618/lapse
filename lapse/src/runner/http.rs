@@ -41,7 +41,8 @@ impl Runner {
 
       let headers = request.headers()?;
 
-      for (field, value) in request.form {
+      for (field, value) in request.form.clone() {
+        // TODO: find a way around this clone
         match value {
           MultipartRequestValue::File(f) => {
             form = form
@@ -56,14 +57,15 @@ impl Runner {
       }
 
       client
-        .post(request.url)
+        .post(&request.url)
         .headers(headers)
         .multipart(form)
         .send()
         .await
         .map_err(RequestError::ExecuteRequest)?
     } else {
-      let parsed_request: reqwest::Request = request.try_into()?;
+      // TODO: find a way around this clone
+      let parsed_request: reqwest::Request = request.clone().try_into()?;
 
       client
         .execute(parsed_request)
@@ -102,7 +104,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: String::new(), // TODO: recover this feature, or pass instead the request
+      resolved_request: request,
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

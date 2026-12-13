@@ -10,7 +10,7 @@ use std::{collections::HashMap, fmt::Display};
 
 use mlua::{IntoLua, Lua, Value};
 
-use crate::env::hook::Event;
+use crate::{env::hook::Event, request::HttpRequest};
 
 pub struct Runner {
   runtime: Lua,
@@ -26,7 +26,7 @@ pub struct ExecutionResult {
   pub headers: HashMap<String, String>,
   pub timestamp: u128,
   pub duration: u128,
-  pub resolved_request: String,
+  pub resolved_request: HttpRequest,
 }
 
 impl IntoLua for ExecutionResult {

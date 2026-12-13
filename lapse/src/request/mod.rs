@@ -1,4 +1,5 @@
 use ::http::{HeaderMap, HeaderName, HeaderValue, Method};
+use mlua::{FromLua, IntoLua, Value};
 use reqwest::{Body, Request, Url};
 
 use crate::{Lapse, request::error::RequestError};
@@ -16,6 +17,8 @@ pub mod parsing;
 #[cfg(test)]
 mod test;
 
+#[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct HttpRequest {
   pub url: String,
   pub method: String,
@@ -25,9 +28,86 @@ pub struct HttpRequest {
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub enum MultipartRequestValue {
   File(String),
   Text(String),
+}
+
+impl IntoLua for MultipartRequestValue {
+  fn into_lua(self, lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Value> {
+    let table = lua.create_table()?;
+
+    let value = match self {
+      MultipartRequestValue::File(file) => {
+        table.set("type", "file")?;
+        file
+      }
+      MultipartRequestValue::Text(text) => {
+        table.set("type", "text")?;
+        text
+      }
+    };
+
+    table.set("value", value)?;
+
+    Ok(mlua::Value::Table(table))
+  }
+}
+
+impl FromLua for MultipartRequestValue {
+  fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
+    let resolved_table = value.as_table().ok_or(mlua::Error::RuntimeError(
+      "Expected value to be a table".into(),
+    ))?;
+
+    let inner_value = resolved_table.get::<String>("value")?;
+    let value_type = resolved_table.get::<String>("type")?;
+
+    match value_type.as_str() {
+      "file" => Ok(Self::File(inner_value)),
+      "text" => Ok(Self::Text(inner_value)),
+      other => Err(mlua::Error::RuntimeError(format!(
+        "Invalid type for form value: {other}"
+      ))),
+    }
+  }
+}
+
+impl IntoLua for HttpRequest {
+  fn into_lua(self, lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Value> {
+    let table = lua.create_table()?;
+
+    table.set("url", self.url)?;
+    table.set("method", self.method)?;
+    table.set("headers", self.headers)?;
+    table.set("body", self.body)?;
+    table.set("form", self.form)?;
+
+    Ok(mlua::Value::Table(table))
+  }
+}
+
+impl FromLua for HttpRequest {
+  fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
+    let resolved_table = value.as_table().ok_or(mlua::Error::RuntimeError(
+      "Expected value to be a table".into(),
+    ))?;
+
+    let url = resolved_table.get::<String>("url")?;
+    let method = resolved_table.get::<String>("method")?;
+    let headers = resolved_table.get::<HashMap<String, String>>("headers")?;
+    let body = resolved_table.get::<String>("body")?;
+    let form = resolved_table.get::<HashMap<String, MultipartRequestValue>>("form")?;
+
+    Ok(Self {
+      url,
+      method,
+      headers,
+      body,
+      form,
+    })
+  }
 }
 
 impl TryFrom<HttpRequest> for reqwest::Request {
