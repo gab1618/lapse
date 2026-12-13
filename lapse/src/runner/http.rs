@@ -7,18 +7,12 @@ use reqwest::Client;
 
 use crate::{
   env::hook::Event,
-  request::{MultipartRequestValue, error::RequestError, parsing::parse_request_http},
+  request::{HttpRequest, MultipartRequestValue, error::RequestError, parsing::parse_request_http},
   runner::{ExecutionResult, Runner},
 };
 
 impl Runner {
   pub async fn execute(&self, req: &str) -> crate::Result<ExecutionResult> {
-    let start_time = SystemTime::now();
-    let start_timestamp = start_time
-      .duration_since(UNIX_EPOCH)
-      .expect("Time should go forward")
-      .as_nanos();
-
     if let Some(pre_request_hooks) = self.hooks.get(&Event::PreRequest) {
       for hook in pre_request_hooks {
         let loaded = self.runtime.load(hook);
@@ -27,12 +21,20 @@ impl Runner {
     }
     let resolved = self.eval(req)?;
 
+    let request = parse_request_http(&resolved, &self.default_scheme)?;
+
+    self.execute_request(request).await
+  }
+  pub async fn execute_request(&self, request: HttpRequest) -> crate::Result<ExecutionResult> {
+    let start_time = SystemTime::now();
+    let start_timestamp = start_time
+      .duration_since(UNIX_EPOCH)
+      .expect("Time should go forward")
+      .as_nanos();
     let client = Client::builder()
       .cookie_store(true)
       .build()
       .map_err(RequestError::CreateClient)?;
-
-    let request = parse_request_http(&resolved, &self.default_scheme)?;
 
     let response = if !request.form.is_empty() {
       let mut form = reqwest::multipart::Form::new();
@@ -100,7 +102,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: resolved,
+      resolved_request: String::new(), // TODO: recover this feature, or pass instead the request
       duration: start_time
         .elapsed()
         .expect("Time should go forward")
