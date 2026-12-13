@@ -1,5 +1,18 @@
 {
   "workspace.library": [
     ".lapse/typings"
-  ]
+  ],
+  "runtime.version": "Lua 5.4",
+  "runtime.builtin": {
+    "basic": "enable",
+    "coroutine": "enable",
+    "table": "enable",
+    "io": "enable",
+    "os": "enable",
+    "string": "enable",
+    "utf8": "enable",
+    "math": "enable",
+    "package": "enable",
+    "debug": "disable"
+  }
 }
