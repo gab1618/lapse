@@ -12,12 +12,20 @@ local ExecutionResult = {}
 ---@class Lapse
 local Lapse = {}
 
----@param request string
+---@class Request
+---@field url string
+---@field method string
+---@field headers table
+---@field body string
+---@field form table
+local Request = {}
+
+---@param request Request
 ---@return ExecutionResult
 function Lapse:request(request) end
 
 ---@param name string
----@return string
+---@return Request
 function Lapse:get_request(name) end
 
 ---@class Json
