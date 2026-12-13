@@ -9,16 +9,6 @@ mod json;
 mod lapse;
 
 impl Runner {
-  pub fn standalone() -> Self {
-    let runtime = Lua::new();
-    let _ = runtime.globals().set("Json", LapseJsonApi);
-
-    Self {
-      runtime,
-      hooks: Default::default(),
-      default_scheme: "http://".to_string(),
-    }
-  }
   pub fn from_space(space: &Lapse) -> crate::Result<Self> {
     let runtime = Lua::new();
 
