@@ -41,17 +41,16 @@ impl Runner {
 
       let headers = request.headers()?;
 
-      for (field, value) in request.form.clone() {
-        // TODO: find a way around this clone
+      for (field, value) in request.form.iter() {
         match value {
           MultipartRequestValue::File(f) => {
             form = form
-              .file(field, f)
+              .file(field.to_string(), f.to_string())
               .await
               .map_err(|_| RequestError::AddFile)?;
           }
           MultipartRequestValue::Text(s) => {
-            form = form.text(field, s);
+            form = form.text(field.to_string(), s.to_string());
           }
         }
       }
