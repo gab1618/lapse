@@ -21,6 +21,7 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Log: show only body on details command with the flag `--body`
 - Send: require confirmation before actualy sending the request
 - Json encoding and decoding utils
+- Enabled safe Stdlib modules
 
 ### Removed
 
@@ -34,6 +35,7 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Base `env` dir now serves as default env and always applies
 - Removed GRAPHQL method to favor native graphql request
 - Separate script `request` method into `get_request` and `request`
+- Use tables on script `request` methods
 
 ### Added
 
