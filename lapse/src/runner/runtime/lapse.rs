@@ -27,7 +27,7 @@ impl UserData for LapseLuaApi {
         .map_err(|_| mlua::Error::RuntimeError(format!("Could not find request {}", name)))?;
 
       let runner = Runner::new(
-        lua.clone(), // TODO: find a way around this clone if possible
+        lua.clone(),
         Default::default(),
         this.config.default_scheme.to_string(),
       );
