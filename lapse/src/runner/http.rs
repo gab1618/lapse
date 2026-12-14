@@ -63,8 +63,7 @@ impl Runner {
         .await
         .map_err(RequestError::ExecuteRequest)?
     } else {
-      // TODO: find a way around this clone
-      let parsed_request: reqwest::Request = request.clone().try_into()?;
+      let parsed_request: reqwest::Request = request.to_reqwest()?;
 
       client
         .execute(parsed_request)

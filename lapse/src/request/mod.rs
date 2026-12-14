@@ -114,24 +114,7 @@ impl TryFrom<HttpRequest> for reqwest::Request {
   type Error = crate::Error;
 
   fn try_from(value: HttpRequest) -> Result<Self, Self::Error> {
-    let mut req = Request::new(
-      Method::from_str(&value.method).map_err(RequestError::ParseMethod)?,
-      Url::from_str(&value.url).map_err(|_| RequestError::ParseUrl)?,
-    );
-    let headers = req.headers_mut();
-
-    for (name, value) in value.headers {
-      headers.insert(
-        HeaderName::from_str(&name).map_err(|_| RequestError::ParseHeader)?,
-        HeaderValue::from_str(&value).map_err(|_| RequestError::ParseHeader)?,
-      );
-    }
-
-    let body = req.body_mut();
-    let parsed_body = Body::from(value.body);
-
-    body.replace(parsed_body);
-    Ok(req)
+    value.to_reqwest()
   }
 }
 
@@ -149,6 +132,26 @@ impl HttpRequest {
       .collect::<crate::Result<HeaderMap>>()?;
 
     Ok(headers)
+  }
+  pub fn to_reqwest(&self) -> crate::Result<reqwest::Request> {
+    let mut req = Request::new(
+      Method::from_str(&self.method).map_err(RequestError::ParseMethod)?,
+      Url::from_str(&self.url).map_err(|_| RequestError::ParseUrl)?,
+    );
+    let headers = req.headers_mut();
+
+    for (name, value) in self.headers.iter() {
+      headers.insert(
+        HeaderName::from_str(name).map_err(|_| RequestError::ParseHeader)?,
+        HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+      );
+    }
+
+    let body = req.body_mut();
+    let parsed_body = Body::from(self.body.clone());
+
+    body.replace(parsed_body);
+    Ok(req)
   }
 }
 
