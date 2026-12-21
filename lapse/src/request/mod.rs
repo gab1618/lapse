@@ -28,6 +28,22 @@ pub struct HttpRequest {
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct MultipartRequest {
+  pub url: String,
+  pub headers: HashMap<String, String>,
+  pub body: HashMap<String, MultipartRequestValue>,
+}
+
+#[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct GraphQLRequest {
+  pub url: String,
+  pub headers: HashMap<String, String>,
+  pub query: String, // TODO: add variables
+}
+
+#[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub enum MultipartRequestValue {
   File(String),
