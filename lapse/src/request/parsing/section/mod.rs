@@ -1,6 +1,7 @@
 pub mod graphql;
 pub mod http;
 pub mod multipart;
+pub mod utils;
 
 use chumsky::{prelude::*, text::whitespace};
 
