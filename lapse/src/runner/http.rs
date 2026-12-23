@@ -101,13 +101,18 @@ impl Runner {
         loaded.exec_async().await?;
       }
     }
-
+    // TODO: send the actual multipart request with all details
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: request,
+      resolved_request: HttpRequest {
+        url: Default::default(),
+        method: "GET".to_string(),
+        headers: Default::default(),
+        body: Default::default(),
+      },
       duration: start_time
         .elapsed()
         .expect("Time should go forward")
