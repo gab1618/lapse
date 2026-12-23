@@ -10,7 +10,7 @@ pub fn headers_http_parser<'a>()
     .separated_by(breakline_parser())
     .at_least(1)
     .collect::<HashMap<_, _>>()
-    .labelled("Headers parser")
+    .labelled("Headers")
 }
 
 fn header_line_parser<'a>() -> impl Parser<'a, &'a str, (String, String), extra::Err<Rich<'a, char>>>

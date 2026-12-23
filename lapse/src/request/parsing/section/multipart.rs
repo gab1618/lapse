@@ -10,6 +10,7 @@ use crate::request::{
 pub fn multipart_section_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequest, extra::Err<Rich<'a, char>>> {
   let url = any()
+    .filter(|c: &char| !c.is_whitespace())
     .repeated()
     .at_least(1)
     .to_slice()
@@ -18,18 +19,19 @@ pub fn multipart_section_parser<'a>()
     .labelled("Url");
 
   url
-    .then(headers_http_parser())
+    .then(headers_http_parser().or_not())
     .map(|(url, headers)| MultipartRequest {
       url,
       body: Default::default(),
-      headers,
+      headers: headers.unwrap_or_default(),
     })
+    .labelled("H")
     .then_ignore(breakline_parser())
     .then(
       multipart_field_parser()
-        .then_ignore(breakline_parser())
         .repeated()
-        .collect::<HashMap<_, _>>(),
+        .collect::<HashMap<_, _>>()
+        .then_ignore(choice((breakline_parser(), end()))),
     )
     .map(|(mut req, fields)| {
       req.body = fields;
