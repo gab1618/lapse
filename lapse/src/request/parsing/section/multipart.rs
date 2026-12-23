@@ -1,58 +1,98 @@
 use std::collections::HashMap;
 
-use chumsky::{prelude::*, text::whitespace};
+use chumsky::prelude::*;
 
-use crate::request::{MultipartRequest, MultipartRequestValue};
+use crate::request::{
+  MultipartRequest, MultipartRequestValue,
+  parsing::section::utils::{breakline::breakline_parser, headers::headers_http_parser},
+};
 
 pub fn multipart_section_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequest, extra::Err<Rich<'a, char>>> {
   let url = any()
     .repeated()
     .at_least(1)
-    .then_ignore(whitespace())
     .to_slice()
-    .map(str::to_string);
+    .map(str::to_string)
+    .then_ignore(breakline_parser())
+    .labelled("Url");
 
   url
+    .then(headers_http_parser())
+    .map(|(url, headers)| MultipartRequest {
+      url,
+      body: Default::default(),
+      headers,
+    })
+    .then_ignore(breakline_parser())
     .then(
       multipart_field_parser()
+        .then_ignore(breakline_parser())
         .repeated()
         .collect::<HashMap<_, _>>(),
     )
-    .map(|(url, fields)| MultipartRequest {
-      url,
-      body: fields,
-      headers: Default::default(),
+    .map(|(mut req, fields)| {
+      req.body = fields;
+      req
     })
 }
 
 fn multipart_field_parser<'a>()
 -> impl Parser<'a, &'a str, (String, MultipartRequestValue), extra::Err<Rich<'a, char>>> {
-  any()
+  let field_name = none_of(":")
     .repeated()
     .at_least(1)
     .to_slice()
-    .map(str::to_string)
+    .map(str::to_string);
+
+  field_name
     .then_ignore(just(":"))
     .then(multipart_value_parser())
 }
 
 fn multipart_value_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequestValue, extra::Err<Rich<'a, char>>> {
-  choice((
-    just("\"").ignore_then(
-      any()
-        .repeated()
-        .at_least(1)
-        .to_slice()
-        .map(|inner: &str| MultipartRequestValue::Text(inner.to_string()))
-        .then_ignore(just("\"")),
-    ),
-    none_of("\"")
+  let string_parser = just("\"").ignore_then(
+    any()
       .repeated()
       .at_least(1)
+      .then_ignore(just('"'))
       .to_slice()
-      .map(|inner: &str| MultipartRequestValue::File(inner.to_string()))
-      .then_ignore(whitespace()),
-  ))
+      .map(|inner: &str| MultipartRequestValue::Text(inner.trim().to_string())),
+  );
+  let file_parser = none_of("\"")
+    .repeated()
+    .at_least(1)
+    .to_slice()
+    .map(|inner: &str| MultipartRequestValue::File(inner.trim().to_string()));
+
+  choice((string_parser, file_parser))
+}
+
+#[cfg(test)]
+mod test {
+  use chumsky::Parser;
+
+  use super::*;
+
+  #[test]
+  fn test_parse_single_multipart_field() {
+    let input = "photo: ./cover.png";
+    let (name, value) = multipart_field_parser().parse(input).into_result().unwrap();
+
+    assert_eq!(name, "photo");
+    assert_eq!(
+      value,
+      MultipartRequestValue::File("./cover.png".to_string())
+    );
+  }
+
+  #[test]
+  fn test_parse_text_multipart_field() {
+    let input = r#"name: "John""#;
+    let (name, value) = multipart_field_parser().parse(input).into_result().unwrap();
+
+    assert_eq!(name, "name");
+    assert_eq!(value, MultipartRequestValue::Text("John".to_string()));
+  }
 }

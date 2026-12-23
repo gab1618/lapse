@@ -1,4 +1,3 @@
-pub mod graphql;
 pub mod http;
 pub mod multipart;
 pub mod utils;
@@ -6,14 +5,11 @@ pub mod utils;
 use chumsky::{prelude::*, text::whitespace};
 
 use crate::request::{
-  GraphQLRequest, HttpRequest, MultipartRequest,
-  parsing::section::{
-    graphql::graphql_section_parser, http::http_section_parser, multipart::multipart_section_parser,
-  },
+  HttpRequest, MultipartRequest,
+  parsing::section::{http::http_section_parser, multipart::multipart_section_parser},
 };
 
 pub enum Section {
-  GraphQL(GraphQLRequest),
   Http(HttpRequest),
   Multipart(MultipartRequest),
 }
@@ -38,17 +34,7 @@ pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich
     .map(|req| Section::Multipart(req))
     .labelled("Multipart section");
 
-  let marked_graphql_parser = just("@graphql")
-    .then_ignore(whitespace())
-    .ignore_then(graphql_section_parser())
-    .map(|req| Section::GraphQL(req))
-    .labelled("GraphQL section");
-
-  choice((
-    marked_http_parser,
-    marked_multipart_parser,
-    marked_graphql_parser,
-  ))
+  choice((marked_http_parser, marked_multipart_parser))
 }
 
 #[cfg(test)]
@@ -61,7 +47,6 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::GraphQL(_) => panic!("Expected a http request"),
       Section::Multipart(_) => panic!("Expected a http request"),
       Section::Http(http_request) => http_request,
     };
@@ -76,22 +61,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::GraphQL(_) => panic!("Expected a multipart request"),
       Section::Http(_) => panic!("Expected a multipart request"),
       Section::Multipart(multipart) => multipart,
-    };
-
-    assert_eq!(request.url, "https://google.com");
-  }
-  #[test]
-  fn test_parse_graphql_section() {
-    let input = include_str!("../../../../assets/sections/graphql.ls");
-    let result = section_parser().parse(input).into_result().unwrap();
-
-    let request = match result {
-      Section::Http(_) => panic!("Expected a graphql request"),
-      Section::Multipart(_) => panic!("Expected a graphql request"),
-      Section::GraphQL(graphql) => graphql,
     };
 
     assert_eq!(request.url, "https://google.com");
