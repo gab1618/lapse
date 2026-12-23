@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use chumsky::prelude::*;
+use chumsky::{prelude::*, text::inline_whitespace};
 
 use crate::request::{
   MultipartRequest, MultipartRequestValue,
@@ -47,26 +47,33 @@ fn multipart_field_parser<'a>()
 
   field_name
     .then_ignore(just(":"))
+    .then_ignore(inline_whitespace().or_not())
     .then(multipart_value_parser())
+}
+
+fn string_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err<Rich<'a, char>>> {
+  just('"').ignore_then(
+    none_of("\"")
+      .repeated()
+      .at_least(1)
+      .to_slice()
+      .map(str::to_string)
+      .then_ignore(just('"')),
+  )
 }
 
 fn multipart_value_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequestValue, extra::Err<Rich<'a, char>>> {
-  let string_parser = just("\"").ignore_then(
-    any()
-      .repeated()
-      .at_least(1)
-      .then_ignore(just('"'))
-      .to_slice()
-      .map(|inner: &str| MultipartRequestValue::Text(inner.trim().to_string())),
-  );
+  let string_variant =
+    string_parser().map(|inner| MultipartRequestValue::Text(inner.trim().to_string()));
+
   let file_parser = none_of("\"")
     .repeated()
     .at_least(1)
     .to_slice()
     .map(|inner: &str| MultipartRequestValue::File(inner.trim().to_string()));
 
-  choice((string_parser, file_parser))
+  choice((string_variant, file_parser))
 }
 
 #[cfg(test)]
