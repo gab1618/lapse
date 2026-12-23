@@ -16,7 +16,7 @@ impl Lapse {
     Ok(log)
   }
   pub async fn request(&self, name: &str) -> crate::Result<ResponseLog> {
-    let req = self.get_raw_request_http(name)?;
+    let req = self.read_request_file(name)?;
     let runner = Runner::from_space(self)?;
 
     let response = runner.execute(&req).await?;

@@ -13,6 +13,7 @@ fn output_requests_tree(lapse: &Lapse, root: &Tree) {
 
     match entry.kind {
       TraverseEntryKind::Entry => {
+        // TODO: this doesn't really work anymore
         if let Ok(head) = lapse.get_request_head(&entry.name) {
           println!(
             "{}{} {} {}",

@@ -24,7 +24,7 @@ impl UserData for LapseLuaApi {
     methods.add_method("get_request", |lua, this, name: String| {
       let raw_req = this
         .lapse
-        .get_raw_request_http(&name)
+        .read_request_file(&name)
         .map_err(|_| mlua::Error::RuntimeError(format!("Could not find request {}", name)))?;
 
       let runner = Runner::new(

@@ -14,7 +14,7 @@ pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> cr
   let selected_request = select_tree_entry(&tree, request, Default::default())?;
 
   let runner = Runner::from_space(&lapse)?;
-  let raw_req = lapse.get_raw_request_http(&selected_request)?;
+  let raw_req = lapse.read_request_file(&selected_request)?;
 
   if dry_run {
     let resolved = runner.eval(&raw_req)?;

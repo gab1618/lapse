@@ -16,7 +16,6 @@ mlua = { version = "0.12.0", features = ["lua54", "vendored", "async", "serde"] 
 reqwest = { version = "0.13.4", features = ["multipart", "stream", "cookies"] }
 serde = { workspace = true }
 serde_json = "1.0.150"
-stream = "0.1.0"
 thiserror = {workspace = true}
 
 [dev-dependencies]

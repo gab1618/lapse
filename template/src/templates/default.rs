@@ -6,8 +6,8 @@ impl Default for LapsePreset {
 
     Self::new(vec![
       File(
-        "requests/get.md".to_string(),
-        include_str!("../../templates/default/requests/sample.md").to_string(),
+        "requests/get.ls".to_string(),
+        include_str!("../../templates/default/requests/get.ls").to_string(),
       ),
       File(
         "env/variables.json".to_string(),

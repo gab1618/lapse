@@ -8,24 +8,24 @@ impl LapsePreset {
 
     let superset = Self::new(vec![
       File(
-        "requests/get.md".to_string(),
-        include_str!("../../templates/httpbin/requests/get.md").to_string(),
+        "requests/get.ls".to_string(),
+        include_str!("../../templates/httpbin/requests/get.ls").to_string(),
       ),
       File(
-        "requests/post.md".to_string(),
-        include_str!("../../templates/httpbin/requests/post.md").to_string(),
+        "requests/post.ls".to_string(),
+        include_str!("../../templates/httpbin/requests/post.ls").to_string(),
       ),
       File(
-        "requests/patch.md".to_string(),
-        include_str!("../../templates/httpbin/requests/patch.md").to_string(),
+        "requests/patch.ls".to_string(),
+        include_str!("../../templates/httpbin/requests/patch.ls").to_string(),
       ),
       File(
-        "requests/delete.md".to_string(),
-        include_str!("../../templates/httpbin/requests/delete.md").to_string(),
+        "requests/delete.ls".to_string(),
+        include_str!("../../templates/httpbin/requests/delete.ls").to_string(),
       ),
       File(
-        "requests/put.md".to_string(),
-        include_str!("../../templates/httpbin/requests/put.md").to_string(),
+        "requests/put.ls".to_string(),
+        include_str!("../../templates/httpbin/requests/put.ls").to_string(),
       ),
     ]);
 

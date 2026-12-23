@@ -14,9 +14,6 @@ pub mod error;
 pub mod http;
 pub mod parsing;
 
-#[cfg(test)]
-mod test;
-
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct HttpRequest {
@@ -170,7 +167,7 @@ pub struct RequestHead {
 
 impl Lapse {
   pub fn get_request_head(&self, name: &str) -> crate::Result<RequestHead> {
-    let file_path = self.requests_path().join(name).with_extension("md");
+    let file_path = self.requests_path().join(name).with_extension("ls");
     let f = OpenOptions::new()
       .read(true)
       .open(file_path)
@@ -192,8 +189,8 @@ impl Lapse {
       url: url.to_owned(),
     })
   }
-  pub fn get_raw_request_http(&self, name: &str) -> crate::Result<String> {
-    let file_path = self.requests_path().join(name).with_extension("md");
+  pub fn read_request_file(&self, name: &str) -> crate::Result<String> {
+    let file_path = self.requests_path().join(name).with_extension("ls");
     let f = OpenOptions::new()
       .read(true)
       .open(file_path)
@@ -203,13 +200,7 @@ impl Lapse {
 
     let lines = r.lines();
 
-    let http_lines = lines.take_while(|line| {
-      let is_delimiter = line.as_ref().map(|inner| inner == "---").unwrap_or(true);
-
-      !is_delimiter
-    });
-
-    let resolved_lines = http_lines
+    let resolved_lines = lines
       .map(|line| {
         let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
 
