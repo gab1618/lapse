@@ -30,8 +30,8 @@ fn test_load_template() {
   let template = LapsePreset::new(vec![
     File("scripts/script.lua".into(), "print('hey')".into()),
     File(
-      "requests/request.md".into(),
-      "GET https://httpbin.org/get".into(),
+      "requests/request.ls".into(),
+      "@http\nGET https://httpbin.org/get".into(),
     ),
   ]);
   let temp = TestTemplate::from(template);
