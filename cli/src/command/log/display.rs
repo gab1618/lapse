@@ -34,7 +34,7 @@ impl Display for InlineLogEntry {
     let (url, method) = match resolved_request {
       ResolvedRequest::Http(http_request) => (&http_request.url, &http_request.method),
       ResolvedRequest::Multipart(multipart_request) => {
-        (&multipart_request.url, &"MULTIPART".to_string()) // TODO: check if this mess is necessary
+        (&multipart_request.url, &"MULTIPART".to_string())
       }
     };
 
