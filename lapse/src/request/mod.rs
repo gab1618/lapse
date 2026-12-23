@@ -21,7 +21,6 @@ pub struct HttpRequest {
   pub method: String,
   pub headers: HashMap<String, String>,
   pub body: String,
-  pub form: HashMap<String, MultipartRequestValue>,
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -87,7 +86,6 @@ impl IntoLua for HttpRequest {
     table.set("method", self.method)?;
     table.set("headers", self.headers)?;
     table.set("body", self.body)?;
-    table.set("form", self.form)?;
 
     Ok(mlua::Value::Table(table))
   }
@@ -103,14 +101,12 @@ impl FromLua for HttpRequest {
     let method = resolved_table.get::<String>("method")?;
     let headers = resolved_table.get::<HashMap<String, String>>("headers")?;
     let body = resolved_table.get::<String>("body")?;
-    let form = resolved_table.get::<HashMap<String, MultipartRequestValue>>("form")?;
 
     Ok(Self {
       url,
       method,
       headers,
       body,
-      form,
     })
   }
 }
@@ -120,6 +116,23 @@ impl TryFrom<HttpRequest> for reqwest::Request {
 
   fn try_from(value: HttpRequest) -> Result<Self, Self::Error> {
     value.to_reqwest()
+  }
+}
+
+impl MultipartRequest {
+  pub fn headers(&self) -> crate::Result<HeaderMap> {
+    let headers = self
+      .headers
+      .iter()
+      .map(|(key, value)| {
+        Ok((
+          HeaderName::from_str(key).map_err(|_| RequestError::ParseHeader)?,
+          HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+        ))
+      })
+      .collect::<crate::Result<HeaderMap>>()?;
+
+    Ok(headers)
   }
 }
 

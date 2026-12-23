@@ -15,7 +15,6 @@ pub fn http_section_parser<'a>() -> impl Parser<'a, &'a str, HttpRequest, extra:
       method: inline.method,
       headers: headers.unwrap_or_default(),
       body: Default::default(),
-      form: Default::default(),
     })
     .then_ignore(breakline_parser().or_not())
     .then(any().repeated().to_slice().map(str::to_string))
