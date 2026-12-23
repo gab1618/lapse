@@ -18,13 +18,13 @@ pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich
   let marked_http_parser = just("@http")
     .then_ignore(whitespace())
     .ignore_then(http_section_parser())
-    .map(|req| Section::Http(req))
+    .map(Section::Http)
     .labelled("Http section");
 
   let marked_multipart_parser = just("@multipart")
     .then_ignore(whitespace())
     .ignore_then(multipart_section_parser())
-    .map(|req| Section::Multipart(req))
+    .map(Section::Multipart)
     .labelled("Multipart section");
 
   choice((marked_http_parser, marked_multipart_parser))
