@@ -36,5 +36,4 @@ fn test_load_template() {
   ]);
   let temp = TestTemplate::from(template);
   temp.load();
-  // TODO: validate further
 }
