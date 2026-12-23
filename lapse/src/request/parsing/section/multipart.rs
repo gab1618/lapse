@@ -18,7 +18,7 @@ pub fn multipart_section_parser<'a>()
     .at_least(1)
     .to_slice()
     .map(str::to_string)
-    .then_ignore(breakline_parser())
+    .then_ignore(breakline_parser().or_not())
     .labelled("Url");
 
   url
