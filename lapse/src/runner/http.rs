@@ -13,7 +13,7 @@ use crate::{
     error::RequestError,
     parsing::section::{Section, section_parser},
   },
-  runner::{ExecutionResult, Runner},
+  runner::{ExecutionResult, ResolvedRequest, Runner},
 };
 
 impl Runner {
@@ -107,12 +107,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: HttpRequest {
-        url: Default::default(),
-        method: "GET".to_string(),
-        headers: Default::default(),
-        body: Default::default(),
-      },
+      resolved_request: ResolvedRequest::Multipart(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")
@@ -170,7 +165,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: request,
+      resolved_request: ResolvedRequest::Http(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

@@ -1,7 +1,7 @@
 use std::{fmt::Display, time::Duration};
 
 use chrono::{DateTime, Local};
-use lapse::log::ResponseLog;
+use lapse::{log::ResponseLog, runner::ResolvedRequest};
 
 use colored::{Color, Colorize as _};
 
@@ -30,18 +30,23 @@ impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     let resolved_request = &self.0.result.resolved_request;
 
-    let curr_time = Local::now();
-    let method = &resolved_request.method;
-    let dt = DateTime::from_timestamp_nanos(self.0.result.timestamp as i64)
-      .with_timezone(&curr_time.timezone());
-    let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
-    write!(
-      f,
-      "{} {} {}",
-      formated_date.black(),
-      method.color(method_color(method)),
-      resolved_request.url
-    )?;
+    match resolved_request {
+      ResolvedRequest::Multipart(_multipart_request) => todo!(),
+      ResolvedRequest::Http(http_request) => {
+        let curr_time = Local::now();
+        let method = &http_request.method;
+        let dt = DateTime::from_timestamp_nanos(self.0.result.timestamp as i64)
+          .with_timezone(&curr_time.timezone());
+        let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
+        write!(
+          f,
+          "{} {} {}",
+          formated_date.black(),
+          method.color(method_color(method)),
+          http_request.url
+        )?;
+      }
+    }
 
     Ok(())
   }
