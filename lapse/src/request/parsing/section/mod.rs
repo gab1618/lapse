@@ -1,3 +1,4 @@
+pub mod error;
 pub mod http;
 pub mod multipart;
 pub mod utils;
@@ -6,7 +7,9 @@ use chumsky::{prelude::*, text::whitespace};
 
 use crate::request::{
   HttpRequest, MultipartRequest,
-  parsing::section::{http::http_section_parser, multipart::multipart_section_parser},
+  parsing::section::{
+    error::SectionParsingError, http::http_section_parser, multipart::multipart_section_parser,
+  },
 };
 
 pub enum Section {
@@ -18,7 +21,12 @@ pub fn parse_section(input: &str) -> crate::Result<Section> {
   section_parser()
     .parse(input)
     .into_result()
-    .map_err(|_| crate::Error::LapseNotFound) // TODO: use a proper defined error
+    .map_err(|mut errs| {
+      let last_error = errs.pop().expect("At least one error is expected");
+      let reason = last_error.reason().to_string();
+
+      SectionParsingError::ParseSection(reason).into()
+    })
 }
 
 pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich<'a, char>>> {

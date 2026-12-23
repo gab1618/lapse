@@ -3,7 +3,6 @@ use std::{
   time::{SystemTime, UNIX_EPOCH},
 };
 
-use chumsky::Parser;
 use reqwest::Client;
 
 use crate::{
@@ -11,7 +10,7 @@ use crate::{
   request::{
     HttpRequest, MultipartRequest, MultipartRequestValue,
     error::RequestError,
-    parsing::section::{Section, section_parser},
+    parsing::section::{Section, parse_section},
   },
   runner::{ExecutionResult, ResolvedRequest, Runner},
 };
@@ -26,8 +25,7 @@ impl Runner {
     }
     let resolved = self.eval(req)?;
 
-    // TODO: add proper error handling
-    let parsed_section = section_parser().parse(&resolved).unwrap();
+    let parsed_section = parse_section(&resolved)?;
 
     match parsed_section {
       Section::Http(http_request) => self.execute_http_request(http_request).await,
