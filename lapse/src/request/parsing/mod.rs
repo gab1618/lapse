@@ -5,8 +5,8 @@ use crate::request::{
 };
 
 pub mod inline;
-pub mod url;
 pub mod section;
+pub mod url;
 
 #[cfg(test)]
 mod test;
