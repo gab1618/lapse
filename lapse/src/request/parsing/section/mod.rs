@@ -14,6 +14,13 @@ pub enum Section {
   Multipart(MultipartRequest),
 }
 
+pub fn parse_section(input: &str) -> crate::Result<Section> {
+  section_parser()
+    .parse(input)
+    .into_result()
+    .map_err(|_| crate::Error::LapseNotFound) // TODO: use a proper defined error
+}
+
 pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich<'a, char>>> {
   let marked_http_parser = just("@http")
     .then_ignore(whitespace())

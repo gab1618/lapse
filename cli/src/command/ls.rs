@@ -1,5 +1,6 @@
 use lapse::{
   Lapse,
+  request::parsing::section::{Section, parse_section},
   tree::{TraverseEntryKind, Tree, resource::Resource},
 };
 
@@ -13,18 +14,21 @@ fn output_requests_tree(lapse: &Lapse, root: &Tree) {
 
     match entry.kind {
       TraverseEntryKind::Entry => {
-        // TODO: this doesn't really work anymore
-        if let Ok(head) = lapse.get_request_head(&entry.name) {
-          println!(
-            "{}{} {} {}",
-            depth_spacing,
-            entry.name,
-            head.method.color(method_color(&head.method)),
-            head.url.color(Color::Black)
-          );
-        } else {
-          println!("{}{}", depth_spacing, entry.name,)
-        }
+        let raw_section = lapse.read_request_file(&entry.name)?;
+        let parsed_section = parse_section(&raw_section)?;
+
+        let (method, url) = match parsed_section {
+          Section::Http(http_request) => (http_request.method, http_request.url),
+          Section::Multipart(multipart_request) => ("MULTIPART".to_string(), multipart_request.url),
+        };
+
+        println!(
+          "{}{} {} {}",
+          depth_spacing,
+          entry.name,
+          method.color(method_color(&method)),
+          url.color(Color::Black)
+        );
       }
       TraverseEntryKind::Subtree => {
         println!("{}{}", depth_spacing, entry.name);
