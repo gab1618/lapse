@@ -40,7 +40,7 @@ impl UserData for LapseLuaApi {
       let parsed = http_section_parser()
         .parse(&resolved_req)
         .into_result()
-        .map_err(|_| mlua::Error::RuntimeError(format!("Could not parse request")))?;
+        .map_err(|_| mlua::Error::RuntimeError("Could not parse request".to_string()))?;
 
       Ok(parsed)
     });
