@@ -1,6 +1,9 @@
 use std::collections::HashMap;
 
-use chumsky::{prelude::*, text::inline_whitespace};
+use chumsky::{
+  prelude::*,
+  text::{inline_whitespace, whitespace},
+};
 
 use crate::request::{
   MultipartRequest, MultipartRequestValue,
@@ -25,13 +28,12 @@ pub fn multipart_section_parser<'a>()
       body: Default::default(),
       headers: headers.unwrap_or_default(),
     })
-    .labelled("H")
-    .then_ignore(breakline_parser())
+    .then_ignore(whitespace())
     .then(
       multipart_field_parser()
         .repeated()
         .collect::<HashMap<_, _>>()
-        .then_ignore(choice((breakline_parser(), end()))),
+        .then_ignore(whitespace()),
     )
     .map(|(mut req, fields)| {
       req.body = fields;

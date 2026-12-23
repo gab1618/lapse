@@ -14,13 +14,6 @@ pub enum Section {
   Multipart(MultipartRequest),
 }
 
-#[derive(PartialEq, Eq, Clone)]
-pub enum SectionType {
-  GraphQL,
-  Http,
-  Multipart,
-}
-
 pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich<'a, char>>> {
   let marked_http_parser = just("@http")
     .then_ignore(whitespace())
@@ -53,6 +46,54 @@ mod test {
 
     assert_eq!(request.method, "GET");
     assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 2);
+  }
+
+  #[test]
+  fn test_parse_http_without_headers() {
+    let input = include_str!("../../../../assets/sections/http-without-headers.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Multipart(_) => panic!("Expected a http request"),
+      Section::Http(http_request) => http_request,
+    };
+
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 0);
+  }
+
+  #[test]
+  fn test_parse_http_without_body() {
+    let input = include_str!("../../../../assets/sections/http-without-body.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Multipart(_) => panic!("Expected a http request"),
+      Section::Http(http_request) => http_request,
+    };
+
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 2);
+    assert_eq!(request.body, "");
+  }
+
+  #[test]
+  fn test_parse_inline_only_http() {
+    let input = include_str!("../../../../assets/sections/http-inline-only.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Multipart(_) => panic!("Expected a http request"),
+      Section::Http(http_request) => http_request,
+    };
+
+    assert_eq!(request.method, "GET");
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 0);
+    assert_eq!(request.body, "");
   }
 
   #[test]
@@ -66,5 +107,50 @@ mod test {
     };
 
     assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 1);
+  }
+
+  #[test]
+  fn test_parse_multipart_without_headers() {
+    let input = include_str!("../../../../assets/sections/multipart-without-headers.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Http(_) => panic!("Expected a multipart request"),
+      Section::Multipart(multipart) => multipart,
+    };
+
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 0);
+  }
+
+  #[test]
+  fn test_parse_multipart_without_body() {
+    let input = include_str!("../../../../assets/sections/multipart-without-body.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Http(_) => panic!("Expected a multipart request"),
+      Section::Multipart(multipart) => multipart,
+    };
+
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 1);
+    assert_eq!(request.body.len(), 0);
+  }
+
+  #[test]
+  fn test_parse_inline_only_multipart() {
+    let input = include_str!("../../../../assets/sections/multipart-inline-only.ls");
+    let result = section_parser().parse(input).into_result().unwrap();
+
+    let request = match result {
+      Section::Http(_) => panic!("Expected a multipart request"),
+      Section::Multipart(multipart) => multipart,
+    };
+
+    assert_eq!(request.url, "https://google.com");
+    assert_eq!(request.headers.len(), 0);
+    assert_eq!(request.body.len(), 0);
   }
 }
