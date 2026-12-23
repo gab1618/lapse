@@ -1,9 +1,10 @@
+use chumsky::Parser;
 use mlua::{UserData, UserDataMethods};
 
 use crate::{
   Lapse,
   env::config::EnvConfig,
-  request::{HttpRequest, parsing::parse_request_http},
+  request::{HttpRequest, parsing::section::http::http_section_parser},
   runner::Runner,
 };
 
@@ -36,8 +37,10 @@ impl UserData for LapseLuaApi {
         .eval(&raw_req)
         .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse request: {err}")))?;
 
-      let parsed = parse_request_http(&resolved_req, &this.config.default_scheme.to_string())
-        .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse request: {err}")))?;
+      let parsed = http_section_parser()
+        .parse(&resolved_req)
+        .into_result()
+        .map_err(|_| mlua::Error::RuntimeError(format!("Could not parse request")))?;
 
       Ok(parsed)
     });
@@ -49,7 +52,7 @@ impl UserData for LapseLuaApi {
       );
 
       runner
-        .execute_request(req)
+        .execute_http_request(req)
         .await
         .map_err(|_| mlua::Error::RuntimeError("Error when executing request".to_string()))
     });

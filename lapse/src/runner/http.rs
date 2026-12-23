@@ -3,11 +3,16 @@ use std::{
   time::{SystemTime, UNIX_EPOCH},
 };
 
+use chumsky::Parser;
 use reqwest::Client;
 
 use crate::{
   env::hook::Event,
-  request::{HttpRequest, MultipartRequestValue, error::RequestError, parsing::parse_request_http},
+  request::{
+    HttpRequest, MultipartRequestValue,
+    error::RequestError,
+    parsing::section::{Section, section_parser},
+  },
   runner::{ExecutionResult, Runner},
 };
 
@@ -21,11 +26,15 @@ impl Runner {
     }
     let resolved = self.eval(req)?;
 
-    let request = parse_request_http(&resolved, &self.default_scheme)?;
+    // TODO: add proper error handling
+    let parsed_section = section_parser().parse(&resolved).unwrap();
 
-    self.execute_request(request).await
+    match parsed_section {
+      Section::Http(http_request) => self.execute_http_request(http_request).await,
+      Section::Multipart(_multipart_request) => todo!(),
+    }
   }
-  pub async fn execute_request(&self, request: HttpRequest) -> crate::Result<ExecutionResult> {
+  pub async fn execute_http_request(&self, request: HttpRequest) -> crate::Result<ExecutionResult> {
     let start_time = SystemTime::now();
     let start_timestamp = start_time
       .duration_since(UNIX_EPOCH)

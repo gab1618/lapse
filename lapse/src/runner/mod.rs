@@ -15,7 +15,7 @@ use crate::{env::hook::Event, request::HttpRequest};
 pub struct Runner {
   runtime: Lua,
   hooks: HashMap<Event, Vec<String>>,
-  default_scheme: String,
+  default_scheme: String, // TODO: use it again
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
