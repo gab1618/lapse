@@ -31,7 +31,7 @@ impl Lapse {
       .open(full_file_path)
       .map_err(LogError::OpenLogFile)?;
 
-    serde_json::to_writer(f, log).map_err(|_| LogError::SaveLogfile)?;
+    serde_json::to_writer_pretty(f, log).map_err(|_| LogError::SaveLogfile)?;
 
     Ok(())
   }
