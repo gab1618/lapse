@@ -1,8 +1,8 @@
-local request = Lapse:get_request("get")
-local result = Lapse:request(request)
+local request = Lapse:get_section("get")
+local result = Lapse:execute(request)
 print(result.status)
 print(result.text)
-print(result.resolved_request)
+print(result.section)
 
 for k, v in pairs(result.headers) do
   print(k, v)

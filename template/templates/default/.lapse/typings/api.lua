@@ -6,7 +6,7 @@
 ---@field headers table
 ---@field timestamp number
 ---@field duration number
----@field resolved_request Lapse.Section
+---@field section Lapse.Section
 local ExecutionResult = {}
 
 ---@class Lapse

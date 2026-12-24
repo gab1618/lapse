@@ -109,7 +109,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: Section::Multipart(request),
+      section: Section::Multipart(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")
@@ -167,7 +167,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: Section::Http(request),
+      section: Section::Http(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

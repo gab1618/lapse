@@ -29,9 +29,9 @@ pub fn method_color(method: &str) -> colored::Color {
 
 impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    let resolved_request = &self.0.result.resolved_request;
+    let section = &self.0.result.section;
 
-    let (url, method) = match resolved_request {
+    let (url, method) = match section {
       Section::Http(http_request) => (&http_request.url, &http_request.method),
       Section::Multipart(multipart_request) => (&multipart_request.url, &"MULTIPART".to_string()),
     };

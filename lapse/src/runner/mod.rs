@@ -26,7 +26,7 @@ pub struct ExecutionResult {
   pub headers: HashMap<String, String>,
   pub timestamp: u128,
   pub duration: u128,
-  pub resolved_request: Section,
+  pub section: Section,
 }
 
 impl IntoLua for ExecutionResult {
@@ -38,7 +38,7 @@ impl IntoLua for ExecutionResult {
     table.set("headers", self.headers)?;
     table.set("timestamp", self.timestamp)?;
     table.set("duration", self.duration)?;
-    table.set("resolved_request", self.resolved_request)?;
+    table.set("section", self.section)?;
 
     Ok(Value::Table(table))
   }
