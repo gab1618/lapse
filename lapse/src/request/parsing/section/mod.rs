@@ -10,6 +10,7 @@ use crate::request::{
   HttpRequest, MultipartRequest,
   parsing::section::{
     error::SectionParsingError, http::http_section_parser, multipart::multipart_section_parser,
+    utils::breakline::breakline_parser,
   },
 };
 
@@ -97,9 +98,56 @@ impl FromLua for Section {
   }
 }
 
+/// The document parsing happens in two layers: first we split the document into the raw sections,
+/// and then we parse each section individually
+pub fn parse_document(input: &str) -> crate::Result<Vec<Section>> {
+  let raw_sections = document_sections_parser().parse(input).unwrap(); // TODO: handle this error
+
+  let parsed = raw_sections
+    .iter()
+    .map(|raw| parse_section(raw))
+    .collect::<crate::Result<Vec<_>>>()?;
+
+  Ok(parsed)
+}
+
 /// A document is a collection of sections, thus, this parser returns a list of sections
 pub fn document_parser<'a>() -> impl Parser<'a, &'a str, Vec<Section>, extra::Err<Rich<'a, char>>> {
   section_parser().repeated().collect::<Vec<_>>()
+}
+
+pub fn section_marker_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err<Rich<'a, char>>> {
+  just('@')
+    .ignore_then(
+      any()
+        .filter(|c: &char| c.is_alphanumeric())
+        .repeated()
+        .at_least(1),
+    )
+    .then_ignore(breakline_parser())
+    .to_slice()
+    .map(str::to_string)
+}
+
+pub fn section_body_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err<Rich<'a, char>>> {
+  section_marker_parser()
+    .not()
+    .ignore_then(any())
+    .repeated()
+    .to_slice()
+    .map(str::to_string)
+}
+pub fn delimited_section_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err<Rich<'a, char>>>
+{
+  section_marker_parser()
+    .then(section_body_parser())
+    .to_slice()
+    .map(str::to_string)
+}
+
+fn document_sections_parser<'a>()
+-> impl Parser<'a, &'a str, Vec<String>, extra::Err<Rich<'a, char>>> {
+  delimited_section_parser().repeated().collect()
 }
 
 pub fn parse_section(input: &str) -> crate::Result<Section> {
@@ -129,9 +177,13 @@ pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich
 
   let marked_doc_parser = just("@doc")
     .then_ignore(whitespace())
-    .then(any().repeated().at_least(1))
-    .to_slice()
-    .map(|content: &str| Section::Doc(content.to_string()))
+    .ignore_then(
+      any()
+        .repeated()
+        .at_least(1)
+        .to_slice()
+        .map(|content: &str| Section::Doc(content.to_string())),
+    )
     .labelled("Doc section");
 
   choice((
@@ -264,10 +316,34 @@ mod test {
     assert_eq!(request.headers.len(), 0);
     assert_eq!(request.body.len(), 0);
   }
+
+  #[test]
+  fn test_split_parse_document() {
+    let input = include_str!("../../../../assets/sections/full-doc.ls");
+    let result = document_sections_parser()
+      .parse(input)
+      .into_result()
+      .unwrap();
+
+    assert_eq!(result.len(), 2);
+  }
   #[test]
   fn test_parse_document() {
     let input = include_str!("../../../../assets/sections/full-doc.ls");
-    let result = document_parser().parse(input).into_result().unwrap();
+    let mut result = parse_document(input).unwrap();
     assert_eq!(result.len(), 2);
+
+    let doc_section = result.pop().unwrap();
+    let http_section = result.pop().unwrap();
+
+    match doc_section {
+      Section::Doc(content) => assert_eq!(content, "# Main title\n"),
+      _ => panic!("Expected doc section"),
+    }
+
+    match http_section {
+      Section::Http(http_request) => assert_eq!(http_request.method, "GET"),
+      _ => panic!("Expected http section"),
+    }
   }
 }
