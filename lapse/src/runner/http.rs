@@ -36,7 +36,7 @@ impl Runner {
       Section::Multipart(multipart_request) => {
         self.execute_multipart_request(multipart_request).await
       }
-      Section::Empty => Err(RunnerError::UnexecutableSection.into()),
+      Section::Empty | Section::Doc(_) => Err(RunnerError::UnexecutableSection.into()),
     }
   }
 

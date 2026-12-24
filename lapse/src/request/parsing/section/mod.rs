@@ -18,6 +18,7 @@ use crate::request::{
 pub enum Section {
   Http(HttpRequest),
   Multipart(MultipartRequest),
+  Doc(String),
   #[default]
   Empty,
 }
@@ -43,6 +44,14 @@ impl IntoLua for Section {
         table.set("url", multipart_request.url)?;
         table.set("body", multipart_request.body)?;
         table.set("headers", multipart_request.headers)?;
+
+        Ok(Value::Table(table))
+      }
+      Self::Doc(content) => {
+        let table = lua.create_table()?;
+
+        table.set("kind", "doc")?;
+        table.set("content", content)?;
 
         Ok(Value::Table(table))
       }

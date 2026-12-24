@@ -27,7 +27,7 @@ pub fn method_color(method: &str) -> colored::Color {
   }
 }
 
-struct InlineDisplaySection<'a>(pub &'a Section);
+pub struct InlineDisplaySection<'a>(pub &'a Section);
 
 impl<'a> Display for InlineDisplaySection<'a> {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -38,12 +38,13 @@ impl<'a> Display for InlineDisplaySection<'a> {
           f,
           "{} {}",
           method.color(method_color(method)),
-          http_request.url
+          http_request.url.black()
         )?;
       }
       Section::Multipart(multipart_request) => {
         write!(f, "{} {}", "MULTIPART".blue(), multipart_request.url)?;
       }
+      Section::Doc(_) => write!(f, "{}", "Doc section".bright_blue())?,
       Section::Empty => write!(f, "{}", "Empty section".black())?,
     }
 
