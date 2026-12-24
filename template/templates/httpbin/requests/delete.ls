@@ -1,2 +1,2 @@
 @http
-DELETE https://httpbin.org/get
+DELETE https://httpbin.org/delete
