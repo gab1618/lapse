@@ -27,17 +27,34 @@ pub fn method_color(method: &str) -> colored::Color {
   }
 }
 
+struct InlineDisplaySection<'a>(pub &'a Section);
+
+impl<'a> Display for InlineDisplaySection<'a> {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    match &self.0 {
+      Section::Http(http_request) => {
+        let method = &http_request.method;
+        write!(
+          f,
+          "{} {}",
+          method.color(method_color(method)),
+          http_request.url
+        )?;
+      }
+      Section::Multipart(multipart_request) => {
+        write!(f, "{} {}", "MULTIPART".blue(), multipart_request.url)?;
+      }
+      Section::Empty => write!(f, "{}", "Empty section".black())?,
+    }
+
+    Ok(())
+  }
+}
+
 impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     let section = &self.0.result.section;
-
-    // TODO: empty sections should either render differently, or not render at all. Current
-    // implementation assumes method + url, which won't be always true for all sections
-    let (url, method) = match section {
-      Section::Http(http_request) => (http_request.url.as_str(), http_request.method.as_str()),
-      Section::Multipart(multipart_request) => (multipart_request.url.as_str(), "MULTIPART"),
-      Section::Empty => ("EMPTY SECTION", "EMPTY SECTION"),
-    };
+    let inline_section_representation = InlineDisplaySection(section);
 
     let curr_time = Local::now();
     let dt = DateTime::from_timestamp_nanos(self.0.result.timestamp as i64)
@@ -45,10 +62,9 @@ impl Display for InlineLogEntry {
     let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
     write!(
       f,
-      "{} {} {}",
+      "{} {}",
       formated_date.black(),
-      method.color(method_color(method)),
-      url
+      inline_section_representation
     )?;
 
     Ok(())
@@ -57,11 +73,8 @@ impl Display for InlineLogEntry {
 
 impl Display for DetailedLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    if let Some(request) = &self.0.request {
-      writeln!(f, "{} {}", "Request".black(), request.green())?;
-    } else {
-      writeln!(f, "{}", "Inline request".purple())?;
-    }
+    let request = &self.0.request;
+    writeln!(f, "{} {}", "Request".black(), request.green())?;
 
     let curr_time = Local::now();
     let curr_timezone = curr_time.timezone();
