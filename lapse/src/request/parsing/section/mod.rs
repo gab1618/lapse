@@ -97,6 +97,11 @@ impl FromLua for Section {
   }
 }
 
+/// A document is a collection of sections, thus, this parser returns a list of sections
+pub fn document_parser<'a>() -> impl Parser<'a, &'a str, Vec<Section>, extra::Err<Rich<'a, char>>> {
+  section_parser().repeated().collect::<Vec<_>>()
+}
+
 pub fn parse_section(input: &str) -> crate::Result<Section> {
   section_parser()
     .parse(input)
@@ -258,5 +263,11 @@ mod test {
     assert_eq!(request.url, "https://google.com");
     assert_eq!(request.headers.len(), 0);
     assert_eq!(request.body.len(), 0);
+  }
+  #[test]
+  fn test_parse_document() {
+    let input = include_str!("../../../../assets/sections/full-doc.ls");
+    let result = document_parser().parse(input).into_result().unwrap();
+    assert_eq!(result.len(), 2);
   }
 }
