@@ -17,9 +17,12 @@ fn output_requests_tree(lapse: &Lapse, root: &Tree) {
         let raw_section = lapse.read_request_file(&entry.name)?;
         let parsed_section = parse_section(&raw_section)?;
 
+        // TODO: empty sections should either render differently, or not render at all. Current
+        // implementation assumes method + url, which won't be always true for all sections
         let (method, url) = match parsed_section {
           Section::Http(http_request) => (http_request.method, http_request.url),
           Section::Multipart(multipart_request) => ("MULTIPART".to_string(), multipart_request.url),
+          Section::Empty => ("EMPTY SECTION".to_string(), "EMPTY SECTION".to_string()),
         };
 
         println!(

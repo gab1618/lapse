@@ -12,7 +12,7 @@ use crate::{
     error::RequestError,
     parsing::section::{Section, parse_section},
   },
-  runner::{ExecutionResult, Runner},
+  runner::{ExecutionResult, Runner, error::RunnerError},
 };
 
 impl Runner {
@@ -36,6 +36,7 @@ impl Runner {
       Section::Multipart(multipart_request) => {
         self.execute_multipart_request(multipart_request).await
       }
+      Section::Empty => Err(RunnerError::UnexecutableSection.into()),
     }
   }
 

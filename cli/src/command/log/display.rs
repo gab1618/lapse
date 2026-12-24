@@ -31,9 +31,12 @@ impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     let section = &self.0.result.section;
 
+    // TODO: empty sections should either render differently, or not render at all. Current
+    // implementation assumes method + url, which won't be always true for all sections
     let (url, method) = match section {
-      Section::Http(http_request) => (&http_request.url, &http_request.method),
-      Section::Multipart(multipart_request) => (&multipart_request.url, &"MULTIPART".to_string()),
+      Section::Http(http_request) => (http_request.url.as_str(), http_request.method.as_str()),
+      Section::Multipart(multipart_request) => (multipart_request.url.as_str(), "MULTIPART"),
+      Section::Empty => ("EMPTY SECTION", "EMPTY SECTION"),
     };
 
     let curr_time = Local::now();

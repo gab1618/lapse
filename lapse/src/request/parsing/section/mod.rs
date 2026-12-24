@@ -18,12 +18,12 @@ use crate::request::{
 pub enum Section {
   Http(HttpRequest),
   Multipart(MultipartRequest),
+  Empty,
 }
 
-// TODO: add a "empty" section type that does nothing
 impl Default for Section {
   fn default() -> Self {
-    Self::Http(Default::default())
+    Self::Empty
   }
 }
 
@@ -51,6 +51,7 @@ impl IntoLua for Section {
 
         Ok(Value::Table(table))
       }
+      Self::Empty => Ok(Value::Nil),
     }
   }
 }
@@ -130,8 +131,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Multipart(_) => panic!("Expected a http request"),
       Section::Http(http_request) => http_request,
+      _ => panic!("Expected a http request"),
     };
 
     assert_eq!(request.method, "GET");
@@ -145,8 +146,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Multipart(_) => panic!("Expected a http request"),
       Section::Http(http_request) => http_request,
+      _ => panic!("Expected a http request"),
     };
 
     assert_eq!(request.method, "GET");
@@ -160,8 +161,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Multipart(_) => panic!("Expected a http request"),
       Section::Http(http_request) => http_request,
+      _ => panic!("Expected a http request"),
     };
 
     assert_eq!(request.method, "GET");
@@ -176,8 +177,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Multipart(_) => panic!("Expected a http request"),
       Section::Http(http_request) => http_request,
+      _ => panic!("Expected a http request"),
     };
 
     assert_eq!(request.method, "GET");
@@ -192,8 +193,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Http(_) => panic!("Expected a multipart request"),
       Section::Multipart(multipart) => multipart,
+      _ => panic!("Expected a multipart request"),
     };
 
     assert_eq!(request.url, "https://google.com");
@@ -206,8 +207,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Http(_) => panic!("Expected a multipart request"),
       Section::Multipart(multipart) => multipart,
+      _ => panic!("Expected a multipart request"),
     };
 
     assert_eq!(request.url, "https://google.com");
@@ -220,8 +221,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Http(_) => panic!("Expected a multipart request"),
       Section::Multipart(multipart) => multipart,
+      _ => panic!("Expected a multipart request"),
     };
 
     assert_eq!(request.url, "https://google.com");
@@ -235,8 +236,8 @@ mod test {
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
-      Section::Http(_) => panic!("Expected a multipart request"),
       Section::Multipart(multipart) => multipart,
+      _ => panic!("Expected a multipart request"),
     };
 
     assert_eq!(request.url, "https://google.com");
