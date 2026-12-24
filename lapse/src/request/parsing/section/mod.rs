@@ -14,17 +14,12 @@ use crate::request::{
 };
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
-#[derive(Clone, serde::Serialize, serde::Deserialize)]
+#[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
 pub enum Section {
   Http(HttpRequest),
   Multipart(MultipartRequest),
+  #[default]
   Empty,
-}
-
-impl Default for Section {
-  fn default() -> Self {
-    Self::Empty
-  }
 }
 
 impl IntoLua for Section {
