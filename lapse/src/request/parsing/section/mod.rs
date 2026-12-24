@@ -122,7 +122,18 @@ pub fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich
     .map(Section::Multipart)
     .labelled("Multipart section");
 
-  choice((marked_http_parser, marked_multipart_parser))
+  let marked_doc_parser = just("@doc")
+    .then_ignore(whitespace())
+    .then(any().repeated().at_least(1))
+    .to_slice()
+    .map(|content: &str| Section::Doc(content.to_string()))
+    .labelled("Doc section");
+
+  choice((
+    marked_http_parser,
+    marked_multipart_parser,
+    marked_doc_parser,
+  ))
 }
 
 #[cfg(test)]
