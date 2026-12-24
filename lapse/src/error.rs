@@ -1,5 +1,11 @@
 use crate::{
-  env::error::EnvError, log::error::LogError, request::{error::RequestError, parsing::section::error::SectionParsingError}, runner::error::RunnerError, script::error::ScriptError, state::error::StateError, tree::error::TreeError,
+  env::error::EnvError,
+  log::error::LogError,
+  request::{error::RequestError, parsing::section::error::SectionParsingError},
+  runner::error::RunnerError,
+  script::error::ScriptError,
+  state::error::StateError,
+  tree::error::TreeError,
 };
 
 #[derive(Debug, thiserror::Error)]

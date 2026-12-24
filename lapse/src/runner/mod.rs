@@ -1,8 +1,8 @@
+pub mod error;
 pub mod eval;
 pub mod http;
 pub mod runtime;
 pub mod value;
-pub mod error;
 
 #[cfg(test)]
 mod test;
