@@ -6,27 +6,36 @@
 ---@field headers table
 ---@field timestamp number
 ---@field duration number
----@field resolved_request string
+---@field resolved_request Lapse.Section
 local ExecutionResult = {}
 
 ---@class Lapse
 local Lapse = {}
 
----@class Request
+---@class Lapse.HttpSection
 ---@field url string
 ---@field method string
 ---@field headers table
 ---@field body string
----@field form table
-local Request = {}
+---@field kind "http"
 
----@param request Request
----@return ExecutionResult
-function Lapse:request(request) end
+---@class Lapse.MultipartSection
+---@field url string
+---@field headers table
+---@field body table
+---@field kind "multipart"
+
+---@alias Lapse.Section
+---| Lapse.HttpSection
+---| Lapse.MultipartSection
 
 ---@param name string
----@return Request
-function Lapse:get_request(name) end
+---@return Lapse.Section
+function Lapse:get_section(name) end
+
+---@param section Lapse.Section
+---@return ExecutionResult
+function Lapse:execute(section) end
 
 ---@class Json
 Json = {}

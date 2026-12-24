@@ -12,7 +12,7 @@ use crate::{
     error::RequestError,
     parsing::section::{Section, parse_section},
   },
-  runner::{ExecutionResult, ResolvedRequest, Runner},
+  runner::{ExecutionResult, Runner},
 };
 
 impl Runner {
@@ -27,13 +27,18 @@ impl Runner {
 
     let parsed_section = parse_section(&resolved)?;
 
-    match parsed_section {
+    self.execute_section(parsed_section).await
+  }
+
+  pub async fn execute_section(&self, section: Section) -> crate::Result<ExecutionResult> {
+    match section {
       Section::Http(http_request) => self.execute_http_request(http_request).await,
       Section::Multipart(multipart_request) => {
         self.execute_multipart_request(multipart_request).await
       }
     }
   }
+
   pub async fn execute_multipart_request(
     &self,
     request: MultipartRequest,
@@ -104,7 +109,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: ResolvedRequest::Multipart(request),
+      resolved_request: Section::Multipart(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")
@@ -162,7 +167,7 @@ impl Runner {
       status: status_code,
       headers: log_headers,
       timestamp: start_timestamp,
-      resolved_request: ResolvedRequest::Http(request),
+      resolved_request: Section::Http(request),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

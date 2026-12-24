@@ -1,7 +1,7 @@
 use std::{fmt::Display, time::Duration};
 
 use chrono::{DateTime, Local};
-use lapse::{log::ResponseLog, runner::ResolvedRequest};
+use lapse::{log::ResponseLog, request::parsing::section::Section};
 
 use colored::{Color, Colorize as _};
 
@@ -32,10 +32,8 @@ impl Display for InlineLogEntry {
     let resolved_request = &self.0.result.resolved_request;
 
     let (url, method) = match resolved_request {
-      ResolvedRequest::Http(http_request) => (&http_request.url, &http_request.method),
-      ResolvedRequest::Multipart(multipart_request) => {
-        (&multipart_request.url, &"MULTIPART".to_string())
-      }
+      Section::Http(http_request) => (&http_request.url, &http_request.method),
+      Section::Multipart(multipart_request) => (&multipart_request.url, &"MULTIPART".to_string()),
     };
 
     let curr_time = Local::now();
