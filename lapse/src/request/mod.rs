@@ -2,16 +2,10 @@ use ::http::{HeaderMap, HeaderName, HeaderValue, Method};
 use mlua::{FromLua, IntoLua, Value};
 use reqwest::{Body, Request, Url};
 
-use crate::{Lapse, request::error::RequestError};
-use std::{
-  collections::HashMap,
-  fs::OpenOptions,
-  io::{BufRead, BufReader},
-  str::FromStr as _,
-};
+use crate::request::error::RequestError;
+use std::{collections::HashMap, str::FromStr as _};
 
 pub mod error;
-pub mod http;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -169,31 +163,5 @@ impl HttpRequest {
 
     body.replace(parsed_body);
     Ok(req)
-  }
-}
-
-impl Lapse {
-  pub fn read_document(&self, name: &str) -> crate::Result<String> {
-    let file_path = self.documents_path().join(name).with_extension("ls");
-    let f = OpenOptions::new()
-      .read(true)
-      .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
-
-    let r = BufReader::new(f);
-
-    let lines = r.lines();
-
-    let resolved_lines = lines
-      .map(|line| {
-        let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
-
-        Ok(resolved)
-      })
-      .collect::<crate::Result<Vec<_>>>()?;
-
-    let full_content = resolved_lines.join("\n");
-
-    Ok(full_content)
   }
 }

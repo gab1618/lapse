@@ -34,7 +34,7 @@ pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> cr
     return Ok(());
   }
 
-  let response = lapse.request(&selected_request).await?;
+  let response = lapse.execute_document(&selected_request).await?;
 
   if body_only {
     print!("{}", response.result.text);

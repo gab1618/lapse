@@ -1,9 +1,19 @@
 pub mod error;
 pub mod parsing;
 
+use std::{
+  fs::OpenOptions,
+  io::{BufRead as _, BufReader},
+};
+
 use mlua::{FromLua, IntoLua, Value};
 
-use crate::request::{HttpRequest, MultipartRequest};
+use crate::{
+  Lapse,
+  log::ResponseLog,
+  request::{HttpRequest, MultipartRequest, error::RequestError},
+  runner::{ExecutionResult, Runner},
+};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -91,5 +101,52 @@ impl FromLua for Section {
         "Unknown section type: {unknown}"
       ))),
     }
+  }
+}
+
+impl Lapse {
+  pub fn read_document(&self, name: &str) -> crate::Result<String> {
+    let file_path = self.documents_path().join(name).with_extension("ls");
+    let f = OpenOptions::new()
+      .read(true)
+      .open(file_path)
+      .map_err(RequestError::ReadRequestFile)?;
+
+    let r = BufReader::new(f);
+
+    let lines = r.lines();
+
+    let resolved_lines = lines
+      .map(|line| {
+        let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
+
+        Ok(resolved)
+      })
+      .collect::<crate::Result<Vec<_>>>()?;
+
+    let full_content = resolved_lines.join("\n");
+
+    Ok(full_content)
+  }
+
+  fn save_runner_log(&self, log: ExecutionResult, name: String) -> crate::Result<ResponseLog> {
+    let log = ResponseLog {
+      request: name,
+      result: log,
+    };
+
+    self.save_log(&log)?;
+
+    Ok(log)
+  }
+  pub async fn execute_document(&self, name: &str) -> crate::Result<ResponseLog> {
+    let req = self.read_document(name)?;
+    let runner = Runner::from_space(self)?;
+
+    let response = runner.execute(&req).await?;
+
+    let log = self.save_runner_log(response, name.to_string())?;
+
+    Ok(log)
   }
 }
