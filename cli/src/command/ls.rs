@@ -1,6 +1,6 @@
 use lapse::{
   Lapse,
-  section::parse_section,
+  section::parsing::parse_section,
   tree::{TraverseEntryKind, Tree, resource::Resource},
 };
 

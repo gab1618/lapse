@@ -9,7 +9,7 @@ use crate::{
   env::hook::Event,
   request::{HttpRequest, MultipartRequest, MultipartRequestValue, error::RequestError},
   runner::{ExecutionResult, Runner, error::RunnerError},
-  section::{Section, parse_section},
+  section::{Section, parsing::parse_section},
 };
 
 impl Runner {

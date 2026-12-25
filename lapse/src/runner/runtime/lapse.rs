@@ -6,7 +6,7 @@ use crate::{
   Lapse,
   env::config::EnvConfig,
   runner::Runner,
-  section::{Section, parse_section},
+  section::{Section, parsing::parse_section},
 };
 
 pub struct LapseLuaApi {
