@@ -1,6 +1,6 @@
 use chumsky::{prelude::*, text::inline_whitespace};
 
-use crate::request::HttpRequest;
+use crate::section::http::HttpRequest;
 
 use super::utils::{breakline::breakline_parser, headers::headers_http_parser};
 

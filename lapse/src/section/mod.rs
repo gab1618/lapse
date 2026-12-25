@@ -1,4 +1,6 @@
 pub mod error;
+pub mod http;
+pub mod multipart;
 pub mod parsing;
 
 use std::{
@@ -11,9 +13,12 @@ use mlua::{FromLua, IntoLua, Value};
 use crate::{
   Lapse,
   log::ResponseLog,
-  request::{HttpRequest, MultipartRequest, error::RequestError},
+  request::error::RequestError,
   runner::{ExecutionResult, Runner},
 };
+
+use http::HttpRequest;
+use multipart::MultipartRequest;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]

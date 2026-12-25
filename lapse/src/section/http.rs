@@ -1,0 +1,94 @@
+use std::{collections::HashMap, str::FromStr as _};
+
+use http::{HeaderMap, HeaderName, HeaderValue, Method};
+use mlua::{FromLua, IntoLua, Value};
+use reqwest::{Body, Request, Url};
+
+use crate::request::error::RequestError;
+
+#[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct HttpRequest {
+  pub url: String,
+  pub method: String,
+  pub headers: HashMap<String, String>,
+  pub body: String,
+}
+
+impl IntoLua for HttpRequest {
+  fn into_lua(self, lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Value> {
+    let table = lua.create_table()?;
+
+    table.set("url", self.url)?;
+    table.set("method", self.method)?;
+    table.set("headers", self.headers)?;
+    table.set("body", self.body)?;
+
+    Ok(mlua::Value::Table(table))
+  }
+}
+
+impl FromLua for HttpRequest {
+  fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
+    let resolved_table = value.as_table().ok_or(mlua::Error::RuntimeError(
+      "Expected value to be a table".into(),
+    ))?;
+
+    let url = resolved_table.get::<String>("url")?;
+    let method = resolved_table.get::<String>("method")?;
+    let headers = resolved_table.get::<HashMap<String, String>>("headers")?;
+    let body = resolved_table.get::<String>("body")?;
+
+    Ok(Self {
+      url,
+      method,
+      headers,
+      body,
+    })
+  }
+}
+
+impl TryFrom<HttpRequest> for reqwest::Request {
+  type Error = crate::Error;
+
+  fn try_from(value: HttpRequest) -> Result<Self, Self::Error> {
+    value.to_reqwest()
+  }
+}
+
+impl HttpRequest {
+  pub fn headers(&self) -> crate::Result<HeaderMap> {
+    let headers = self
+      .headers
+      .iter()
+      .map(|(key, value)| {
+        Ok((
+          HeaderName::from_str(key).map_err(|_| RequestError::ParseHeader)?,
+          HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+        ))
+      })
+      .collect::<crate::Result<HeaderMap>>()?;
+
+    Ok(headers)
+  }
+  pub fn to_reqwest(&self) -> crate::Result<reqwest::Request> {
+    let mut req = Request::new(
+      Method::from_str(&self.method).map_err(RequestError::ParseMethod)?,
+      Url::from_str(&self.url).map_err(|_| RequestError::ParseUrl)?,
+    );
+    let headers = req.headers_mut();
+
+    for (name, value) in self.headers.iter() {
+      headers.insert(
+        HeaderName::from_str(name).map_err(|_| RequestError::ParseHeader)?,
+        HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+      );
+    }
+
+    let body = req.body_mut();
+    let parsed_body = Body::from(self.body.clone());
+
+    body.replace(parsed_body);
+    Ok(req)
+  }
+}
