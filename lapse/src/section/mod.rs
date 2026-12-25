@@ -1,4 +1,5 @@
 pub mod error;
+pub mod graphql;
 pub mod headers;
 pub mod http;
 pub mod multipart;
@@ -14,8 +15,8 @@ use mlua::{FromLua, IntoLua, Value};
 use crate::{
   Lapse,
   log::ResponseLog,
-  runner::error::RunnerError,
-  runner::{ExecutionResult, Runner},
+  runner::{ExecutionResult, Runner, error::RunnerError},
+  section::graphql::GraphQLRequest,
 };
 
 use http::HttpRequest;
@@ -26,6 +27,7 @@ use multipart::MultipartRequest;
 pub enum Section {
   Http(HttpRequest),
   Multipart(MultipartRequest),
+  GraphQL(GraphQLRequest),
   Doc(String),
   #[default]
   Empty,
@@ -63,6 +65,17 @@ impl IntoLua for Section {
         table.set("kind", "doc")?;
         table.set("content", content)?;
         table.set("is_executable", false)?;
+
+        Ok(Value::Table(table))
+      }
+      Self::GraphQL(graphql_request) => {
+        let table = lua.create_table()?;
+
+        table.set("kind", "graphql")?;
+        table.set("is_executable", true)?;
+        table.set("url", graphql_request.url)?;
+        table.set("query", graphql_request.query)?;
+        table.set("variables", graphql_request.variables)?;
 
         Ok(Value::Table(table))
       }
