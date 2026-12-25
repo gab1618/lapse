@@ -16,7 +16,15 @@ use crate::section::{
 /// The document parsing happens in two layers: first we split the document into the raw sections,
 /// and then we parse each section individually
 pub fn parse_document(input: &str) -> crate::Result<Vec<Section>> {
-  let raw_sections = document_sections_parser().parse(input).unwrap(); // TODO: handle this error
+  let raw_sections = document_sections_parser()
+    .parse(input)
+    .into_result()
+    .map_err(|mut errs| {
+      let last_error = errs.pop().expect("At least one error is expected");
+      let reason = last_error.reason().to_string();
+
+      SectionParsingError::ParseDocument(reason)
+    })?;
 
   let parsed = raw_sections
     .iter()
@@ -24,6 +32,18 @@ pub fn parse_document(input: &str) -> crate::Result<Vec<Section>> {
     .collect::<crate::Result<Vec<_>>>()?;
 
   Ok(parsed)
+}
+
+pub fn parse_section(input: &str) -> crate::Result<Section> {
+  section_parser()
+    .parse(input)
+    .into_result()
+    .map_err(|mut errs| {
+      let last_error = errs.pop().expect("At least one error is expected");
+      let reason = last_error.reason().to_string();
+
+      SectionParsingError::ParseSection(reason).into()
+    })
 }
 
 fn section_marker_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err<Rich<'a, char>>> {
@@ -57,18 +77,6 @@ fn delimited_section_parser<'a>() -> impl Parser<'a, &'a str, String, extra::Err
 fn document_sections_parser<'a>()
 -> impl Parser<'a, &'a str, Vec<String>, extra::Err<Rich<'a, char>>> {
   delimited_section_parser().repeated().collect()
-}
-
-pub fn parse_section(input: &str) -> crate::Result<Section> {
-  section_parser()
-    .parse(input)
-    .into_result()
-    .map_err(|mut errs| {
-      let last_error = errs.pop().expect("At least one error is expected");
-      let reason = last_error.reason().to_string();
-
-      SectionParsingError::ParseSection(reason).into()
-    })
 }
 
 fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich<'a, char>>> {
