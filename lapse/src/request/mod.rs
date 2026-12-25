@@ -12,7 +12,6 @@ use std::{
 
 pub mod error;
 pub mod http;
-pub mod parsing;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
