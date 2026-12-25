@@ -1,6 +1,6 @@
 use lapse::{
   Lapse,
-  section::parsing::parse_section,
+  section::parsing::parse_document,
   tree::{TraverseEntryKind, Tree, resource::Resource},
 };
 
@@ -12,10 +12,11 @@ fn output_documents_tree(lapse: &Lapse, root: &Tree) {
 
     match entry.kind {
       TraverseEntryKind::Entry => {
-        let raw_section = lapse.read_document(&entry.name)?;
-        let parsed_section = parse_section(&raw_section)?;
+        let raw_document = lapse.read_document(&entry.name)?;
+        let parsed_sections = parse_document(&raw_document)?;
 
-        let section_inline_representation = InlineDisplaySection(&parsed_section);
+        let first_section = parsed_sections.into_iter().next().unwrap_or_default();
+        let section_inline_representation = InlineDisplaySection(&first_section);
 
         println!(
           "{}{} {}",
