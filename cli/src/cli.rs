@@ -32,7 +32,7 @@ pub enum Command {
     path: Option<String>,
   },
   /// Sends a request
-  Send {
+  Execute {
     request: Option<String>,
     /// Prints only response body
     #[arg(long, default_value_t = false)]

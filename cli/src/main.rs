@@ -34,7 +34,7 @@ async fn entrypoint() -> error::Result<()> {
     Command::Ls { path } => {
       command::ls::ls(path)?;
     }
-    Command::Send {
+    Command::Execute {
       request,
       body,
       dry_run,
