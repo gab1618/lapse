@@ -22,6 +22,10 @@ impl Default for LapsePreset {
         include_str!("../../templates/default/env/hooks.json").to_string(),
       ),
       File(
+        "env/config.json".to_string(),
+        include_str!("../../templates/default/env/config.json").to_string(),
+      ),
+      File(
         ".gitignore".to_string(),
         include_str!("../../templates/default/gitignore").to_string(),
       ),
