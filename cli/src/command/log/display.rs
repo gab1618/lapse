@@ -44,6 +44,9 @@ impl<'a> Display for InlineDisplaySection<'a> {
       Section::Multipart(multipart_request) => {
         write!(f, "{} {}", "MULTIPART".blue(), multipart_request.url)?;
       }
+      Section::GraphQL(graphql_request) => {
+        write!(f, "{} {}", "GRAPHQL".bright_red(), graphql_request.url)?;
+      }
       Section::Doc(_) => write!(f, "{}", "Doc".bright_blue())?,
       Section::Empty => write!(f, "{}", "Empty section".black())?,
     }

@@ -1,3 +1,4 @@
+pub mod graphql;
 pub mod http;
 pub mod multipart;
 mod utils;
@@ -8,8 +9,8 @@ use crate::section::{
   Section,
   error::SectionError,
   parsing::{
-    http::http_section_parser, multipart::multipart_section_parser,
-    utils::breakline::breakline_parser,
+    graphql::graphql_section_parser, http::http_section_parser,
+    multipart::multipart_section_parser, utils::breakline::breakline_parser,
   },
 };
 
@@ -103,10 +104,17 @@ fn section_parser<'a>() -> impl Parser<'a, &'a str, Section, extra::Err<Rich<'a,
     )
     .labelled("Doc section");
 
+  let marked_graphql_parser = just("graphql")
+    .then_ignore(whitespace())
+    .ignore_then(graphql_section_parser())
+    .map(Section::GraphQL)
+    .labelled("GraphQL section");
+
   choice((
     marked_http_parser,
     marked_multipart_parser,
     marked_doc_parser,
+    marked_graphql_parser,
   ))
 }
 

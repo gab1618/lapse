@@ -7,6 +7,7 @@ use crate::{
   runner::{ExecutionResult, Runner, error::RunnerError, url::ensure_url_scheme},
   section::{
     Section,
+    graphql::GraphQLRequest,
     headers::{SectionRequestHeader, SectionRequestHeaders},
     http::HttpRequest,
     multipart::{MultipartRequest, MultipartRequestValue},
@@ -40,7 +41,7 @@ impl Runner {
       Section::Multipart(multipart_request) => {
         self.execute_multipart_request(multipart_request).await
       }
-      Section::Empty | Section::Doc(_) => Err(RunnerError::UnexecutableSection.into()),
+      _ => Err(RunnerError::UnexecutableSection.into()),
     }
   }
 
@@ -194,5 +195,11 @@ impl Runner {
     };
 
     Ok(response)
+  }
+  pub async fn execute_graphql_request(
+    &self,
+    request: GraphQLRequest,
+  ) -> crate::Result<ExecutionResult> {
+    todo!()
   }
 }
