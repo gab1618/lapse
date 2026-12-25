@@ -14,7 +14,7 @@ use crate::{
 
 impl Runner {
   pub async fn execute(&self, req: &str) -> crate::Result<ExecutionResult> {
-    if let Some(pre_request_hooks) = self.hooks.get(&Event::PreRequest) {
+    if let Some(pre_request_hooks) = self.hooks.get(&Event::PreExecution) {
       for hook in pre_request_hooks {
         let loaded = self.runtime.load(hook);
         loaded.exec_async().await?;
@@ -101,7 +101,7 @@ impl Runner {
       .await
       .map_err(RequestError::GetResponseBody)?;
 
-    if let Some(post_request_hooks) = self.hooks.get(&Event::PostRequest) {
+    if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {
         let loaded = self.runtime.load(hook);
         loaded.exec_async().await?;
@@ -158,7 +158,7 @@ impl Runner {
       .await
       .map_err(RequestError::GetResponseBody)?;
 
-    if let Some(post_request_hooks) = self.hooks.get(&Event::PostRequest) {
+    if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {
         let loaded = self.runtime.load(hook);
         loaded.exec_async().await?;

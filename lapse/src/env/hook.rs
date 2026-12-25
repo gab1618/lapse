@@ -1,10 +1,10 @@
 #[cfg_attr(test, derive(Debug))]
 #[derive(serde::Deserialize, serde::Serialize, Hash, PartialEq, Eq)]
 pub enum Event {
-  #[serde(rename = "pre-request")]
-  PreRequest,
-  #[serde(rename = "post-request")]
-  PostRequest,
+  #[serde(rename = "pre-execution")]
+  PreExecution,
+  #[serde(rename = "post-execution")]
+  PostExecution,
 }
 
 #[cfg_attr(test, derive(PartialEq, Debug))]
