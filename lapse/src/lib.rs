@@ -8,6 +8,7 @@ pub mod runner;
 pub mod script;
 pub mod state;
 pub mod tree;
+pub mod section;
 
 pub use error::{Error, Result};
 

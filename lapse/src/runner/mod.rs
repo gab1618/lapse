@@ -11,7 +11,7 @@ use mlua::{IntoLua, Lua, Value};
 
 use std::{collections::HashMap, fmt::Display};
 
-use crate::{env::hook::Event, request::parsing::section::Section};
+use crate::{env::hook::Event, section::Section};
 
 pub struct Runner {
   runtime: Lua,

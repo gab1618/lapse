@@ -7,12 +7,9 @@ use reqwest::Client;
 
 use crate::{
   env::hook::Event,
-  request::{
-    HttpRequest, MultipartRequest, MultipartRequestValue,
-    error::RequestError,
-    parsing::section::{Section, parse_section},
-  },
+  request::{HttpRequest, MultipartRequest, MultipartRequestValue, error::RequestError},
   runner::{ExecutionResult, Runner, error::RunnerError},
+  section::{Section, parse_section},
 };
 
 impl Runner {

@@ -5,8 +5,8 @@ use mlua::{UserData, UserDataMethods};
 use crate::{
   Lapse,
   env::config::EnvConfig,
-  request::parsing::section::{Section, parse_section},
   runner::Runner,
+  section::{Section, parse_section},
 };
 
 pub struct LapseLuaApi {

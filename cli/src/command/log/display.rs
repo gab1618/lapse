@@ -1,7 +1,7 @@
 use std::{fmt::Display, time::Duration};
 
 use chrono::{DateTime, Local};
-use lapse::{log::ResponseLog, request::parsing::section::Section};
+use lapse::{log::ResponseLog, section::Section};
 
 use colored::{Color, Colorize as _};
 

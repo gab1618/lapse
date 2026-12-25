@@ -5,10 +5,9 @@ use chumsky::{
   text::{inline_whitespace, whitespace},
 };
 
-use crate::request::{
-  MultipartRequest, MultipartRequestValue,
-  parsing::section::utils::{breakline::breakline_parser, headers::headers_http_parser},
-};
+use crate::request::{MultipartRequest, MultipartRequestValue};
+
+use super::utils::{breakline::breakline_parser, headers::headers_http_parser};
 
 pub fn multipart_section_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequest, extra::Err<Rich<'a, char>>> {

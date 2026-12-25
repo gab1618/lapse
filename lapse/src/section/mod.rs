@@ -6,13 +6,12 @@ pub mod utils;
 use chumsky::{prelude::*, text::whitespace};
 use mlua::{FromLua, IntoLua, Value};
 
-use crate::request::{
-  HttpRequest, MultipartRequest,
-  parsing::section::{
-    error::SectionParsingError, http::http_section_parser, multipart::multipart_section_parser,
-    utils::breakline::breakline_parser,
-  },
-};
+use crate::request::{HttpRequest, MultipartRequest};
+
+use error::SectionParsingError;
+use http::http_section_parser;
+use multipart::multipart_section_parser;
+use utils::breakline::breakline_parser;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -199,7 +198,7 @@ mod test {
 
   #[test]
   fn test_parse_http_section() {
-    let input = include_str!("../../../../assets/sections/http.ls");
+    let input = include_str!("../../assets/sections/http.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -214,7 +213,7 @@ mod test {
 
   #[test]
   fn test_parse_http_without_headers() {
-    let input = include_str!("../../../../assets/sections/http-without-headers.ls");
+    let input = include_str!("../../assets/sections/http-without-headers.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -229,7 +228,7 @@ mod test {
 
   #[test]
   fn test_parse_http_without_body() {
-    let input = include_str!("../../../../assets/sections/http-without-body.ls");
+    let input = include_str!("../../assets/sections/http-without-body.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -245,7 +244,7 @@ mod test {
 
   #[test]
   fn test_parse_inline_only_http() {
-    let input = include_str!("../../../../assets/sections/http-inline-only.ls");
+    let input = include_str!("../../assets/sections/http-inline-only.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -261,7 +260,7 @@ mod test {
 
   #[test]
   fn test_parse_multipart_section() {
-    let input = include_str!("../../../../assets/sections/multipart.ls");
+    let input = include_str!("../../assets/sections/multipart.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -275,7 +274,7 @@ mod test {
 
   #[test]
   fn test_parse_multipart_without_headers() {
-    let input = include_str!("../../../../assets/sections/multipart-without-headers.ls");
+    let input = include_str!("../../assets/sections/multipart-without-headers.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -289,7 +288,7 @@ mod test {
 
   #[test]
   fn test_parse_multipart_without_body() {
-    let input = include_str!("../../../../assets/sections/multipart-without-body.ls");
+    let input = include_str!("../../assets/sections/multipart-without-body.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -304,7 +303,7 @@ mod test {
 
   #[test]
   fn test_parse_inline_only_multipart() {
-    let input = include_str!("../../../../assets/sections/multipart-inline-only.ls");
+    let input = include_str!("../../assets/sections/multipart-inline-only.ls");
     let result = section_parser().parse(input).into_result().unwrap();
 
     let request = match result {
@@ -319,7 +318,7 @@ mod test {
 
   #[test]
   fn test_split_parse_document() {
-    let input = include_str!("../../../../assets/sections/full-doc.ls");
+    let input = include_str!("../../assets/sections/full-doc.ls");
     let result = document_sections_parser()
       .parse(input)
       .into_result()
@@ -329,7 +328,7 @@ mod test {
   }
   #[test]
   fn test_parse_document() {
-    let input = include_str!("../../../../assets/sections/full-doc.ls");
+    let input = include_str!("../../assets/sections/full-doc.ls");
     let mut result = parse_document(input).unwrap();
     assert_eq!(result.len(), 2);
 

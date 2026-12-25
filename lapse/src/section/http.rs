@@ -1,9 +1,8 @@
 use chumsky::{prelude::*, text::inline_whitespace};
 
-use crate::request::{
-  HttpRequest,
-  parsing::section::utils::{breakline::breakline_parser, headers::headers_http_parser},
-};
+use crate::request::HttpRequest;
+
+use super::utils::{breakline::breakline_parser, headers::headers_http_parser};
 
 pub fn http_section_parser<'a>() -> impl Parser<'a, &'a str, HttpRequest, extra::Err<Rich<'a, char>>>
 {
