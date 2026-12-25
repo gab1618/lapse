@@ -104,6 +104,16 @@ impl FromLua for Section {
   }
 }
 
+impl Section {
+  pub fn is_executable(&self) -> bool {
+    match self {
+      Section::Http(_) => true,
+      Section::Multipart(_) => true,
+      _ => false,
+    }
+  }
+}
+
 impl Lapse {
   pub fn read_document(&self, name: &str) -> crate::Result<String> {
     let file_path = self.documents_path().join(name).with_extension("ls");

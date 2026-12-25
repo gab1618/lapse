@@ -9,7 +9,7 @@ use crate::{
   env::hook::Event,
   request::{HttpRequest, MultipartRequest, MultipartRequestValue, error::RequestError},
   runner::{ExecutionResult, Runner, error::RunnerError},
-  section::{Section, parsing::parse_section},
+  section::{Section, parsing::parse_document},
 };
 
 impl Runner {
@@ -22,9 +22,14 @@ impl Runner {
     }
     let resolved = self.eval(req)?;
 
-    let parsed_section = parse_section(&resolved)?;
+    let parsed_sections = parse_document(&resolved)?;
 
-    self.execute_section(parsed_section).await
+    let executable_section = parsed_sections
+      .into_iter()
+      .find(|section| section.is_executable())
+      .ok_or(RunnerError::NoExecutableSection)?;
+
+    self.execute_section(executable_section).await
   }
 
   pub async fn execute_section(&self, section: Section) -> crate::Result<ExecutionResult> {
