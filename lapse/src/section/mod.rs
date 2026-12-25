@@ -109,11 +109,7 @@ impl FromLua for Section {
 
 impl Section {
   pub fn is_executable(&self) -> bool {
-    match self {
-      Section::Http(_) => true,
-      Section::Multipart(_) => true,
-      _ => false,
-    }
+    matches!(self, Section::Http(_) | Section::Multipart(_))
   }
 }
 
