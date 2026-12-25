@@ -6,7 +6,7 @@ use chumsky::{prelude::*, text::whitespace};
 
 use crate::section::{
   Section,
-  error::SectionParsingError,
+  error::SectionError,
   parsing::{
     http::http_section_parser, multipart::multipart_section_parser,
     utils::breakline::breakline_parser,
@@ -23,7 +23,7 @@ pub fn parse_document(input: &str) -> crate::Result<Vec<Section>> {
       let last_error = errs.pop().expect("At least one error is expected");
       let reason = last_error.reason().to_string();
 
-      SectionParsingError::ParseDocument(reason)
+      SectionError::ParseDocument(reason)
     })?;
 
   let parsed = raw_sections
@@ -42,7 +42,7 @@ pub fn parse_section(input: &str) -> crate::Result<Section> {
       let last_error = errs.pop().expect("At least one error is expected");
       let reason = last_error.reason().to_string();
 
-      SectionParsingError::ParseSection(reason).into()
+      SectionError::ParseSection(reason).into()
     })
 }
 

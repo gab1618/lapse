@@ -268,8 +268,8 @@ print(result.status)
 print(result.text)
 print(result.duration)
 
-for k, v in pairs(result.headers) do
-  print(k, v)
+for _, header in pairs(result.headers) do
+  print(header.name, header.value)
 end
 ```
 

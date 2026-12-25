@@ -1,7 +1,7 @@
 use crate::{
-  env::error::EnvError, log::error::LogError, request::error::RequestError,
-  runner::error::RunnerError, script::error::ScriptError, section::error::SectionParsingError,
-  state::error::StateError, tree::error::TreeError,
+  env::error::EnvError, log::error::LogError, runner::error::RunnerError,
+  script::error::ScriptError, section::error::SectionError, state::error::StateError,
+  tree::error::TreeError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -23,13 +23,11 @@ pub enum Error {
   #[error(transparent)]
   Lua(#[from] mlua::Error),
   #[error(transparent)]
-  Request(#[from] RequestError),
-  #[error(transparent)]
   Tree(#[from] TreeError),
   #[error(transparent)]
   Script(#[from] ScriptError),
   #[error(transparent)]
-  SectionParsing(#[from] SectionParsingError),
+  SectionParsing(#[from] SectionError),
   #[error(transparent)]
   Runner(#[from] RunnerError),
 }

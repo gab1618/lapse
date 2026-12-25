@@ -1,6 +1,6 @@
 use chumsky::{prelude::*, text::whitespace};
 
-use crate::runner::error::RunnerError;
+use crate::section::error::SectionError;
 
 struct StructuredUrl {
   uri: String,
@@ -11,7 +11,7 @@ pub fn ensure_url_scheme(default_scheme: String, url: &str) -> crate::Result<Str
   let parsed_url = url_parser().parse(url).into_result().map_err(|mut errs| {
     let last_err = errs.pop().expect("At least one error");
 
-    RunnerError::ParseUrl(last_err.into_reason().to_string())
+    SectionError::ParseUrl(last_err.into_reason().to_string())
   })?;
 
   let scheme = parsed_url.scheme.unwrap_or(default_scheme);

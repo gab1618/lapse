@@ -5,7 +5,7 @@ use chumsky::{
   text::{inline_whitespace, whitespace},
 };
 
-use crate::request::{MultipartRequest, MultipartRequestValue};
+use crate::section::multipart::{MultipartRequest, MultipartRequestValue};
 
 use super::utils::{breakline::breakline_parser, headers::headers_http_parser};
 

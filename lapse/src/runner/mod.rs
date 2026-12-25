@@ -2,8 +2,8 @@ pub mod error;
 pub mod eval;
 pub mod http;
 pub mod runtime;
-pub mod value;
 mod url;
+pub mod value;
 
 #[cfg(test)]
 mod test;
@@ -12,7 +12,10 @@ use mlua::{IntoLua, Lua, Value};
 
 use std::{collections::HashMap, fmt::Display};
 
-use crate::{env::hook::Event, section::Section};
+use crate::{
+  env::hook::Event,
+  section::{Section, headers::SectionRequestHeaders},
+};
 
 pub struct Runner {
   runtime: Lua,
@@ -25,7 +28,7 @@ pub struct Runner {
 pub struct ExecutionResult {
   pub text: String,
   pub status: u16,
-  pub headers: HashMap<String, String>,
+  pub headers: SectionRequestHeaders,
   pub timestamp: u128,
   pub duration: u128,
   pub section: Section,
@@ -49,8 +52,8 @@ impl IntoLua for ExecutionResult {
 impl Display for ExecutionResult {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
     writeln!(f, "{}", self.status)?;
-    for (header, value) in &self.headers {
-      writeln!(f, "{}: {}", header, value)?;
+    for header in self.headers.iter() {
+      writeln!(f, "{}: {}", header.name, header.value)?;
     }
     writeln!(f)?;
     writeln!(f, "{}", self.text)

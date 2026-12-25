@@ -108,8 +108,13 @@ impl Display for DetailedLogEntry {
 
     writeln!(f, "{}\n", "Headers".red())?;
 
-    for (key, val) in &self.0.result.headers {
-      writeln!(f, "{}: {}", key.bright_black(), val.yellow())?;
+    for header in self.0.result.headers.iter() {
+      writeln!(
+        f,
+        "{}: {}",
+        header.name.bright_black(),
+        header.value.yellow()
+      )?;
     }
 
     writeln!(f)?;

@@ -1,15 +1,17 @@
-use std::{
-  collections::HashMap,
-  time::{SystemTime, UNIX_EPOCH},
-};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use reqwest::Client;
 
 use crate::{
   env::hook::Event,
-  request::{HttpRequest, MultipartRequest, MultipartRequestValue, error::RequestError},
   runner::{ExecutionResult, Runner, error::RunnerError, url::ensure_url_scheme},
-  section::{Section, parsing::parse_document},
+  section::{
+    Section,
+    headers::{SectionRequestHeader, SectionRequestHeaders},
+    http::HttpRequest,
+    multipart::{MultipartRequest, MultipartRequestValue},
+    parsing::parse_document,
+  },
 };
 
 impl Runner {
@@ -54,7 +56,7 @@ impl Runner {
     let client = Client::builder()
       .cookie_store(true)
       .build()
-      .map_err(RequestError::CreateClient)?;
+      .map_err(RunnerError::CreateClient)?;
 
     let mut form = reqwest::multipart::Form::new();
 
@@ -64,7 +66,7 @@ impl Runner {
           form = form
             .file(field.to_string(), f.to_string())
             .await
-            .map_err(|_| RequestError::AddFile)?;
+            .map_err(|_| RunnerError::AddFile)?;
         }
         MultipartRequestValue::Text(s) => {
           form = form.text(field.to_string(), s.to_string());
@@ -82,7 +84,7 @@ impl Runner {
       .multipart(form)
       .send()
       .await
-      .map_err(RequestError::ExecuteRequest)?;
+      .map_err(RunnerError::ExecuteRequest)?;
 
     let log_headers = response
       .headers()
@@ -90,18 +92,21 @@ impl Runner {
       .map(|(name, value)| {
         let str_value = value
           .to_str()
-          .map_err(RequestError::HeaderToStr)?
+          .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
-        Ok((name.to_string(), str_value))
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
       })
-      .collect::<crate::Result<HashMap<String, String>>>()?;
+      .collect::<crate::Result<Vec<_>>>()?;
 
     let status_code = response.status().as_u16();
     let response_body = response
       .text()
       .await
-      .map_err(RequestError::GetResponseBody)?;
+      .map_err(RunnerError::GetResponseBody)?;
 
     if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {
@@ -112,7 +117,7 @@ impl Runner {
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
-      headers: log_headers,
+      headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
       section: Section::Multipart(request),
       duration: start_time
@@ -135,7 +140,7 @@ impl Runner {
     let client = Client::builder()
       .cookie_store(true)
       .build()
-      .map_err(RequestError::CreateClient)?;
+      .map_err(RunnerError::CreateClient)?;
 
     // Ensure scheme
     let ensured_scheme_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
@@ -145,7 +150,7 @@ impl Runner {
     let response = client
       .execute(parsed_request)
       .await
-      .map_err(RequestError::ExecuteRequest)?;
+      .map_err(RunnerError::ExecuteRequest)?;
 
     let log_headers = response
       .headers()
@@ -153,18 +158,21 @@ impl Runner {
       .map(|(name, value)| {
         let str_value = value
           .to_str()
-          .map_err(RequestError::HeaderToStr)?
+          .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
-        Ok((name.to_string(), str_value))
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
       })
-      .collect::<crate::Result<HashMap<String, String>>>()?;
+      .collect::<crate::Result<Vec<_>>>()?;
 
     let status_code = response.status().as_u16();
     let response_body = response
       .text()
       .await
-      .map_err(RequestError::GetResponseBody)?;
+      .map_err(RunnerError::GetResponseBody)?;
 
     if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {
@@ -176,7 +184,7 @@ impl Runner {
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
-      headers: log_headers,
+      headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
       section: Section::Http(request),
       duration: start_time

@@ -1,4 +1,7 @@
 pub mod error;
+pub mod headers;
+pub mod http;
+pub mod multipart;
 pub mod parsing;
 
 use std::{
@@ -11,9 +14,12 @@ use mlua::{FromLua, IntoLua, Value};
 use crate::{
   Lapse,
   log::ResponseLog,
-  request::{HttpRequest, MultipartRequest, error::RequestError},
+  runner::error::RunnerError,
   runner::{ExecutionResult, Runner},
 };
+
+use http::HttpRequest;
+use multipart::MultipartRequest;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, Default, serde::Serialize, serde::Deserialize)]
@@ -119,7 +125,7 @@ impl Lapse {
     let f = OpenOptions::new()
       .read(true)
       .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
+      .map_err(RunnerError::ReadRequestFile)?;
 
     let r = BufReader::new(f);
 
@@ -127,7 +133,7 @@ impl Lapse {
 
     let resolved_lines = lines
       .map(|line| {
-        let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
+        let resolved = line.map_err(|_| RunnerError::ResolveHttpLine)?;
 
         Ok(resolved)
       })
