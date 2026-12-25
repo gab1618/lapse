@@ -7,14 +7,18 @@ struct StructuredUrl {
   scheme: Option<String>,
 }
 
-pub fn ensure_url_scheme(default_scheme: String, url: &str) -> crate::Result<String> {
+pub fn ensure_url_scheme(default_scheme: &str, url: &str) -> crate::Result<String> {
   let parsed_url = url_parser().parse(url).into_result().map_err(|mut errs| {
     let last_err = errs.pop().expect("At least one error");
 
     SectionError::ParseUrl(last_err.into_reason().to_string())
   })?;
 
-  let scheme = parsed_url.scheme.unwrap_or(default_scheme);
+  let scheme = parsed_url
+    .scheme
+    .as_ref()
+    .map(|inner| inner.as_str())
+    .unwrap_or(default_scheme);
   Ok(format!("{}{}", scheme, parsed_url.uri))
 }
 
@@ -44,14 +48,14 @@ mod test {
   #[test]
   fn test_ensure_scheme_complete_url() {
     let input = "https://google.com";
-    let ensured = ensure_url_scheme("http://".to_string(), input).unwrap();
+    let ensured = ensure_url_scheme("http://", input).unwrap();
     assert_eq!(ensured, "https://google.com");
   }
 
   #[test]
   fn test_ensure_scheme_incomplete_url() {
     let input = "google.com";
-    let ensured = ensure_url_scheme("http://".to_string(), input).unwrap();
+    let ensured = ensure_url_scheme("http://", input).unwrap();
     assert_eq!(ensured, "http://google.com");
   }
 }
