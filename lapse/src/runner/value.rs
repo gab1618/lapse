@@ -64,7 +64,7 @@ impl fmt::Display for Value {
           write!(
             f,
             "{}:{}",
-            serde_json::to_string(key).map_err(|_| Default::default())?,
+            serde_json::to_string(key).map_err(|_| fmt::Error::default())?,
             fields[key]
           )?;
         }
