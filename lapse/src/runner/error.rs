@@ -4,4 +4,6 @@ pub enum RunnerError {
   UnexecutableSection,
   #[error("Could not execute document: no executable section found")]
   NoExecutableSection,
+  #[error("Could not parse url: {0}")]
+  ParseUrl(String),
 }

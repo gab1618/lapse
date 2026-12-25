@@ -8,7 +8,7 @@ use reqwest::Client;
 use crate::{
   env::hook::Event,
   request::{HttpRequest, MultipartRequest, MultipartRequestValue, error::RequestError},
-  runner::{ExecutionResult, Runner, error::RunnerError},
+  runner::{ExecutionResult, Runner, error::RunnerError, url::ensure_url_scheme},
   section::{Section, parsing::parse_document},
 };
 
@@ -74,8 +74,10 @@ impl Runner {
 
     let headers = request.headers()?;
 
+    let ensured_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
+
     let response = client
-      .post(&request.url)
+      .post(ensured_url)
       .headers(headers)
       .multipart(form)
       .send()
@@ -121,7 +123,10 @@ impl Runner {
 
     Ok(response)
   }
-  pub async fn execute_http_request(&self, request: HttpRequest) -> crate::Result<ExecutionResult> {
+  pub async fn execute_http_request(
+    &self,
+    mut request: HttpRequest,
+  ) -> crate::Result<ExecutionResult> {
     let start_time = SystemTime::now();
     let start_timestamp = start_time
       .duration_since(UNIX_EPOCH)
@@ -132,6 +137,9 @@ impl Runner {
       .build()
       .map_err(RequestError::CreateClient)?;
 
+    // Ensure scheme
+    let ensured_scheme_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
+    request.url = ensured_scheme_url;
     let parsed_request: reqwest::Request = request.to_reqwest()?;
 
     let response = client
