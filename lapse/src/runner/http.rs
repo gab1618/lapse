@@ -77,7 +77,7 @@ impl Runner {
 
     let headers = request.headers()?;
 
-    let ensured_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
+    let ensured_url = ensure_url_scheme(&self.default_scheme, &request.url)?;
 
     let response = client
       .post(ensured_url)
@@ -144,7 +144,7 @@ impl Runner {
       .map_err(RunnerError::CreateClient)?;
 
     // Ensure scheme
-    let ensured_scheme_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
+    let ensured_scheme_url = ensure_url_scheme(&self.default_scheme, &request.url)?;
     request.url = ensured_scheme_url;
     let parsed_request: reqwest::Request = request.to_reqwest()?;
 
