@@ -178,29 +178,6 @@ pub struct RequestHead {
 }
 
 impl Lapse {
-  pub fn get_request_head(&self, name: &str) -> crate::Result<RequestHead> {
-    let file_path = self.requests_path().join(name).with_extension("ls");
-    let f = OpenOptions::new()
-      .read(true)
-      .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
-    let r = BufReader::new(f);
-
-    let mut lines = r.lines();
-    let head_line = lines
-      .next()
-      .and_then(Result::ok)
-      .ok_or(RequestError::EmptyRequestFile)?;
-
-    let mut parts = head_line.split(" ");
-    let method = parts.next().ok_or(RequestError::MissingMethod)?;
-    let url = parts.next().ok_or(RequestError::MissingUri)?;
-
-    Ok(RequestHead {
-      method: method.to_owned(),
-      url: url.to_owned(),
-    })
-  }
   pub fn read_request_file(&self, name: &str) -> crate::Result<String> {
     let file_path = self.requests_path().join(name).with_extension("ls");
     let f = OpenOptions::new()

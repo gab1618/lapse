@@ -6,9 +6,9 @@ pub mod log;
 pub mod request;
 pub mod runner;
 pub mod script;
+pub mod section;
 pub mod state;
 pub mod tree;
-pub mod section;
 
 pub use error::{Error, Result};
 
