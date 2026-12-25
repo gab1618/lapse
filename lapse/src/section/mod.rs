@@ -82,6 +82,11 @@ impl FromLua for Section {
 
         Ok(Self::Multipart(MultipartRequest { url, headers, body }))
       }
+      "doc" => {
+        let content = value_table.get("content")?;
+
+        Ok(Self::Doc(content))
+      }
       unknown => Err(mlua::Error::RuntimeError(format!(
         "Unknown section type: {unknown}"
       ))),
