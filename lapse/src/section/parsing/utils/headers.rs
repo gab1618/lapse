@@ -1,20 +1,21 @@
-use std::collections::HashMap;
-
 use chumsky::{prelude::*, text::inline_whitespace};
+
+use crate::section::headers::{SectionRequestHeader, SectionRequestHeaders};
 
 use super::breakline::breakline_parser;
 
 pub fn headers_http_parser<'a>()
--> impl Parser<'a, &'a str, HashMap<String, String>, extra::Err<Rich<'a, char>>> {
+-> impl Parser<'a, &'a str, SectionRequestHeaders, extra::Err<Rich<'a, char>>> {
   header_line_parser()
     .separated_by(breakline_parser())
     .at_least(1)
-    .collect::<HashMap<_, _>>()
+    .collect::<Vec<_>>()
+    .map(SectionRequestHeaders)
     .labelled("Headers")
 }
 
-fn header_line_parser<'a>() -> impl Parser<'a, &'a str, (String, String), extra::Err<Rich<'a, char>>>
-{
+fn header_line_parser<'a>()
+-> impl Parser<'a, &'a str, SectionRequestHeader, extra::Err<Rich<'a, char>>> {
   let header_name = none_of(":")
     .filter(|c: &char| !c.is_whitespace())
     .repeated()
@@ -35,6 +36,7 @@ fn header_line_parser<'a>() -> impl Parser<'a, &'a str, (String, String), extra:
     .then_ignore(just(":"))
     .then_ignore(inline_whitespace())
     .then(header_value)
+    .map(|(name, value)| SectionRequestHeader { name, value })
     .labelled("Header line")
 }
 
@@ -45,8 +47,8 @@ mod test {
   #[test]
   fn test_header_line_parse() {
     let input = "content-type: application/json";
-    let (key, value) = header_line_parser().parse(input).unwrap();
-    assert_eq!(key, "content-type");
+    let SectionRequestHeader { name, value } = header_line_parser().parse(input).unwrap();
+    assert_eq!(name, "content-type");
     assert_eq!(value, "application/json");
   }
 
@@ -56,8 +58,8 @@ mod test {
 
     let result = headers_http_parser().parse(input).into_result().unwrap();
     assert_eq!(result.len(), 3);
-    assert_eq!(result.get("header1").unwrap(), "value1");
-    assert_eq!(result.get("header2").unwrap(), "value2");
-    assert_eq!(result.get("header3").unwrap(), "value3");
+    assert_eq!(result.get("header1").pop().unwrap(), "value1");
+    assert_eq!(result.get("header2").pop().unwrap(), "value2");
+    assert_eq!(result.get("header3").pop().unwrap(), "value3");
   }
 }

@@ -3,13 +3,13 @@ use std::{collections::HashMap, str::FromStr as _};
 use http::{HeaderMap, HeaderName, HeaderValue};
 use mlua::{FromLua, IntoLua, Value};
 
-use crate::section::error::SectionError;
+use crate::section::{error::SectionError, headers::SectionRequestHeaders};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct MultipartRequest {
   pub url: String,
-  pub headers: HashMap<String, String>,
+  pub headers: SectionRequestHeaders,
   pub body: HashMap<String, MultipartRequestValue>,
 }
 
@@ -65,10 +65,10 @@ impl MultipartRequest {
     let headers = self
       .headers
       .iter()
-      .map(|(key, value)| {
+      .map(|header| {
         Ok((
-          HeaderName::from_str(key).map_err(|_| SectionError::ParseHeader)?,
-          HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
+          HeaderName::from_str(&header.name).map_err(|_| SectionError::ParseHeader)?,
+          HeaderValue::from_str(&header.value).map_err(|_| SectionError::ParseHeader)?,
         ))
       })
       .collect::<crate::Result<HeaderMap>>()?;

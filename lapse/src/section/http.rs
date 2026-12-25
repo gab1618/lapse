@@ -1,17 +1,17 @@
-use std::{collections::HashMap, str::FromStr as _};
+use std::str::FromStr as _;
 
 use http::{HeaderMap, HeaderName, HeaderValue, Method};
 use mlua::{FromLua, IntoLua, Value};
 use reqwest::{Body, Request, Url};
 
-use crate::section::error::SectionError;
+use crate::section::{error::SectionError, headers::SectionRequestHeaders};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
 pub struct HttpRequest {
   pub url: String,
   pub method: String,
-  pub headers: HashMap<String, String>,
+  pub headers: SectionRequestHeaders,
   pub body: String,
 }
 
@@ -34,10 +34,10 @@ impl FromLua for HttpRequest {
       "Expected value to be a table".into(),
     ))?;
 
-    let url = resolved_table.get::<String>("url")?;
-    let method = resolved_table.get::<String>("method")?;
-    let headers = resolved_table.get::<HashMap<String, String>>("headers")?;
-    let body = resolved_table.get::<String>("body")?;
+    let url = resolved_table.get("url")?;
+    let method = resolved_table.get("method")?;
+    let headers = resolved_table.get("headers")?;
+    let body = resolved_table.get("body")?;
 
     Ok(Self {
       url,
@@ -61,10 +61,10 @@ impl HttpRequest {
     let headers = self
       .headers
       .iter()
-      .map(|(key, value)| {
+      .map(|header| {
         Ok((
-          HeaderName::from_str(key).map_err(|_| SectionError::ParseHeader)?,
-          HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
+          HeaderName::from_str(&header.name).map_err(|_| SectionError::ParseHeader)?,
+          HeaderValue::from_str(&header.value).map_err(|_| SectionError::ParseHeader)?,
         ))
       })
       .collect::<crate::Result<HeaderMap>>()?;
@@ -78,10 +78,10 @@ impl HttpRequest {
     );
     let headers = req.headers_mut();
 
-    for (name, value) in self.headers.iter() {
+    for header in self.headers.iter() {
       headers.insert(
-        HeaderName::from_str(name).map_err(|_| SectionError::ParseHeader)?,
-        HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
+        HeaderName::from_str(&header.name).map_err(|_| SectionError::ParseHeader)?,
+        HeaderValue::from_str(&header.value).map_err(|_| SectionError::ParseHeader)?,
       );
     }
 

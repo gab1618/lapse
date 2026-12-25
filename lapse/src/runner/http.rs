@@ -1,7 +1,4 @@
-use std::{
-  collections::HashMap,
-  time::{SystemTime, UNIX_EPOCH},
-};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use reqwest::Client;
 
@@ -10,6 +7,7 @@ use crate::{
   runner::{ExecutionResult, Runner, error::RunnerError, url::ensure_url_scheme},
   section::{
     Section,
+    headers::{SectionRequestHeader, SectionRequestHeaders},
     http::HttpRequest,
     multipart::{MultipartRequest, MultipartRequestValue},
     parsing::parse_document,
@@ -97,9 +95,12 @@ impl Runner {
           .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
-        Ok((name.to_string(), str_value))
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
       })
-      .collect::<crate::Result<HashMap<String, String>>>()?;
+      .collect::<crate::Result<Vec<_>>>()?;
 
     let status_code = response.status().as_u16();
     let response_body = response
@@ -116,7 +117,7 @@ impl Runner {
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
-      headers: log_headers,
+      headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
       section: Section::Multipart(request),
       duration: start_time
@@ -160,9 +161,12 @@ impl Runner {
           .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
-        Ok((name.to_string(), str_value))
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
       })
-      .collect::<crate::Result<HashMap<String, String>>>()?;
+      .collect::<crate::Result<Vec<_>>>()?;
 
     let status_code = response.status().as_u16();
     let response_body = response
@@ -180,7 +184,7 @@ impl Runner {
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
-      headers: log_headers,
+      headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
       section: Section::Http(request),
       duration: start_time
