@@ -7,7 +7,7 @@ use chumsky::{
 
 use crate::request::{MultipartRequest, MultipartRequestValue};
 
-use super::super::utils::{breakline::breakline_parser, headers::headers_http_parser};
+use super::utils::{breakline::breakline_parser, headers::headers_http_parser};
 
 pub fn multipart_section_parser<'a>()
 -> impl Parser<'a, &'a str, MultipartRequest, extra::Err<Rich<'a, char>>> {

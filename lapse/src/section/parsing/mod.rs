@@ -1,13 +1,16 @@
 pub mod http;
 pub mod multipart;
+mod utils;
 
 use chumsky::{prelude::*, text::whitespace};
 
 use crate::section::{
   Section,
   error::SectionParsingError,
-  parsing::{http::http_section_parser, multipart::multipart_section_parser},
-  utils::breakline::breakline_parser,
+  parsing::{
+    http::http_section_parser, multipart::multipart_section_parser,
+    utils::breakline::breakline_parser,
+  },
 };
 
 /// The document parsing happens in two layers: first we split the document into the raw sections,

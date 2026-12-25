@@ -1,7 +1,6 @@
 pub mod error;
 pub mod multipart;
 pub mod parsing;
-pub mod utils;
 
 use mlua::{FromLua, IntoLua, Value};
 

@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use chumsky::{prelude::*, text::inline_whitespace};
 
-use crate::section::utils::breakline::breakline_parser;
+use super::breakline::breakline_parser;
 
 pub fn headers_http_parser<'a>()
 -> impl Parser<'a, &'a str, HashMap<String, String>, extra::Err<Rich<'a, char>>> {
