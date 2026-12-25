@@ -35,17 +35,18 @@ Not only this simplifies the whole proccess of using it, but it also lets you us
 │       ├── secrets.json
 │       ├── config.json
 │       └── variables.json
-├── requests
-│   └── httpbin.md
+├── documents
+│   └── httpbin.ls
 └── scripts
     └── test.lua
 ```
 
-### Request files
+### Documents
 
-This is how a request file looks like
+This is how a Lapse document looks like
 
 ```md
+@http
 POST httpbin.org/post
 Content-Type: application/json
 
@@ -53,7 +54,7 @@ Content-Type: application/json
   "name": "${Env.name}"
 }
 
----
+@doc
 # Request documentation
 
 Here is some valid markdown
@@ -62,19 +63,15 @@ Here is some valid markdown
 
 Now, there is a lot to unpack here.
 
-The first two lines are self explanatory. Any line that comes directly after the request is treated like a header, so it has to follow this key:value syntax
+Documents contain a list of sections. Each section do something specific, and follow a specific syntax. In this case, we have the http and the doc sections.
 
-After the blank like, we have our body. There is nothing special about the request body, it is just sent as raw text. The tool doesn't detect when you are sending json, so you are supposed to add the Content-Type header by yourself.
+We do have this interpolated value (`${Env.name}`), this is an env variable
 
-After the body, we can see a triple dash separating the request from the document. This second section is just raw text that you can use to add informations about your request. This second part is optional, so you can omit the triple dash and not include it at all.
-
-Also, we do have this interpolated value (`${Env.name}`), this is an env variable
-
-These request files can be organized however you want, as long as they are inside of the `requests/` folder, you will be able to call them from their unique path.
+These documents can be organized however you want, as long as they are inside of the `documents/` folder, you will be able to call them from their unique path.
 
 ### Env files
 
-Env variable files are just json files with values. Any json valid value is accepted, even objects. You are not supposed to throw secrets into environments, we will get there yet.
+Env variable files are just json files with values. Any json valid value is accepted, even objects.
 
 ```json
 {
@@ -88,11 +85,11 @@ This is what a hooks file looks like
 
 ```json
 {
-  "pre-request": {
+  "pre-execution": {
     "enabled": true,
     "scripts": ["pre.lua"]
   },
-  "post-request": {
+  "post-execution": {
     "enabled": false,
     "scripts": ["post.lua"]
   }
@@ -103,7 +100,7 @@ The keys are the event names. The scripts path is relative to the `scripts` fold
 
 ### Scripts
 
-Scripts are just lua scripts. We will have more details about its API later.
+Scripts are just lua scripts. We will have more details about their API later.
 
 ### Secrets
 
@@ -127,30 +124,38 @@ lapse init
 
 ### Ls
 
-Lists all requests.
+Lists all documents.
 
 ```shell
 lapse ls
 ```
 
-### Send
+### execute
 
-Sends a request. The query argument will be used to fuzzy search for the request. Should the search match more than one request, the user will be prompted a selector, which is also the behavior for when the query argument is omited.
+Executes a document. The query argument will be used to fuzzy search for the document. Should the search match more than one document, the user will be prompted a selector, which is also the behavior for when the query argument is omited.
+
+Not every section is executable, and if the document has more than one executable one, lapse will use the first one.
 
 ```shell
-lapse send [query]
+lapse execute [query]
 ```
 
-The way it searches, it uses the request path as a string to query. So if we have something like:
+We also have an alias `do`:
+
+```shell
+lapse do [query]
+```
+
+The way it searches, it uses the document path as a string to query. So if we have something like:
 
 ```
 ├── .lapse
 ├── env
 │   └── default.json
-├── requests
-│   ├── httpbin.md
+├── documents
+│   ├── httpbin.ls
 │   └── httpbin
-│       └── get.md
+│       └── get.ls
 ```
 
 The searchable entries would be:
@@ -210,7 +215,7 @@ lapse env switch [query]
 
 ### Log
 
-Lists the latest requests. If a index is given, it lists detailed info about the log
+Lists the latest execution results. If a index is given, it lists detailed info about the log
 
 ```shell
 lapse log [index]
@@ -254,11 +259,11 @@ POST https://auth.com/${Secret.password}
 
 ### Request
 
-Sends a request, and returns a table that represents a response log.
+Here is an example of a simple script that loads a document and execute its first section
 
 ```lua
-local req = Lapse:get_request("httpbin/get")
-local result = Lapse:request(req)
+local doc = Lapse:get_document("httpbin/get")
+local result = Lapse:execute(doc[0])
 print(result.status)
 print(result.text)
 print(result.duration)
