@@ -46,9 +46,6 @@ impl UserData for LapseLuaApi {
 
       Ok(sections)
     });
-    methods.add_method("is_executable", |_lua, _this, section: Section| {
-      Ok(section.is_executable())
-    });
     methods.add_async_method("execute", |lua, this, section: Section| async move {
       let runner = Runner::new(
         lua.clone(),

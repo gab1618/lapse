@@ -32,6 +32,7 @@ impl IntoLua for Section {
         let table = lua.create_table()?;
 
         table.set("kind", "http")?;
+        table.set("is_executable", true)?;
         table.set("url", http_request.url)?;
         table.set("method", http_request.method)?;
         table.set("body", http_request.body)?;
@@ -43,6 +44,7 @@ impl IntoLua for Section {
         let table = lua.create_table()?;
 
         table.set("kind", "multipart")?;
+        table.set("is_executable", true)?;
         table.set("url", multipart_request.url)?;
         table.set("body", multipart_request.body)?;
         table.set("headers", multipart_request.headers)?;
@@ -54,6 +56,7 @@ impl IntoLua for Section {
 
         table.set("kind", "doc")?;
         table.set("content", content)?;
+        table.set("is_executable", false)?;
 
         Ok(Value::Table(table))
       }

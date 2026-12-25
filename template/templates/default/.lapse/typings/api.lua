@@ -17,17 +17,25 @@ local Lapse = {}
 ---@field method string
 ---@field headers table
 ---@field body string
+---@field is_executable true
 ---@field kind "http"
 
 ---@class Lapse.MultipartSection
 ---@field url string
 ---@field headers table
 ---@field body table
+---@field is_executable true
 ---@field kind "multipart"
+
+---@class Lapse.DocSection
+---@field content string
+---@field is_executable false
+---@field kind "doc"
 
 ---@alias Lapse.Section
 ---| Lapse.HttpSection
 ---| Lapse.MultipartSection
+---| Lapse.DocSection
 
 ---@param name string
 ---@return table<integer, Lapse.Section>
