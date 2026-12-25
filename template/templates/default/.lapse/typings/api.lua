@@ -3,7 +3,7 @@
 ---@class ExecutionResult
 ---@field text string
 ---@field status number
----@field headers table
+---@field headers Headers
 ---@field timestamp number
 ---@field duration number
 ---@field section Lapse.Section
@@ -12,17 +12,23 @@ local ExecutionResult = {}
 ---@class Lapse
 local Lapse = {}
 
+---@alias Headers table<integer, Header>
+
+---@class Header
+---@field name string
+---@field value string
+
 ---@class Lapse.HttpSection
 ---@field url string
 ---@field method string
----@field headers table
+---@field headers Headers
 ---@field body string
 ---@field is_executable true
 ---@field kind "http"
 
 ---@class Lapse.MultipartSection
 ---@field url string
----@field headers table
+---@field headers Headers
 ---@field body table
 ---@field is_executable true
 ---@field kind "multipart"
