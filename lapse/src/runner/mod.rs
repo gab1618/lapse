@@ -3,6 +3,7 @@ pub mod eval;
 pub mod http;
 pub mod runtime;
 pub mod value;
+mod url;
 
 #[cfg(test)]
 mod test;
@@ -16,7 +17,7 @@ use crate::{env::hook::Event, section::Section};
 pub struct Runner {
   runtime: Lua,
   hooks: HashMap<Event, Vec<String>>,
-  default_scheme: String, // TODO: use it again
+  default_scheme: String,
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
