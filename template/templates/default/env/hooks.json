@@ -1,9 +1,9 @@
 {
-  "pre-request": {
+  "pre-execution": {
     "enabled": false,
     "scripts": []
   },
-  "post-request": {
+  "post-execution": {
     "enabled": false,
     "scripts": []
   }

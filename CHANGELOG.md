@@ -22,11 +22,13 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Send: require confirmation before actualy sending the request
 - Json encoding and decoding utils
 - Enabled safe Stdlib modules
+- Section parsing system
 
 ### Removed
 
 - Inline params
 - Inline requests
+- `Requests` dir and markdown files as requests
 
 ## [0.4.0] - 2026-08-28
 

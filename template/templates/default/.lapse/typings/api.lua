@@ -6,27 +6,48 @@
 ---@field headers table
 ---@field timestamp number
 ---@field duration number
----@field resolved_request string
+---@field section Lapse.Section
 local ExecutionResult = {}
 
 ---@class Lapse
 local Lapse = {}
 
----@class Request
+---@class Lapse.HttpSection
 ---@field url string
 ---@field method string
 ---@field headers table
 ---@field body string
----@field form table
-local Request = {}
+---@field is_executable true
+---@field kind "http"
 
----@param request Request
----@return ExecutionResult
-function Lapse:request(request) end
+---@class Lapse.MultipartSection
+---@field url string
+---@field headers table
+---@field body table
+---@field is_executable true
+---@field kind "multipart"
+
+---@class Lapse.DocSection
+---@field content string
+---@field is_executable false
+---@field kind "doc"
+
+---@alias Lapse.Section
+---| Lapse.HttpSection
+---| Lapse.MultipartSection
+---| Lapse.DocSection
 
 ---@param name string
----@return Request
-function Lapse:get_request(name) end
+---@return table<integer, Lapse.Section>
+function Lapse:get_document(name) end
+
+---@param section Lapse.Section
+---@return ExecutionResult
+function Lapse:execute(section) end
+
+---@param section Lapse.Section
+---@return boolean
+function Lapse:is_executable(section) end
 
 ---@class Json
 Json = {}

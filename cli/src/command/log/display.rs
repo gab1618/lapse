@@ -1,7 +1,7 @@
 use std::{fmt::Display, time::Duration};
 
 use chrono::{DateTime, Local};
-use lapse::log::ResponseLog;
+use lapse::{log::ResponseLog, section::Section};
 
 use colored::{Color, Colorize as _};
 
@@ -20,27 +20,52 @@ pub fn method_color(method: &str) -> colored::Color {
     "GET" => Color::Green,
     "DELETE" => Color::Red,
     "POST" => Color::Blue,
+    "MULTIPART" => Color::Blue,
     "PATCH" => Color::Yellow,
     "PUT" => Color::Yellow,
     _ => Color::White,
   }
 }
 
+pub struct InlineDisplaySection<'a>(pub &'a Section);
+
+impl<'a> Display for InlineDisplaySection<'a> {
+  fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+    match &self.0 {
+      Section::Http(http_request) => {
+        let method = &http_request.method;
+        write!(
+          f,
+          "{} {}",
+          method.color(method_color(method)),
+          http_request.url.black()
+        )?;
+      }
+      Section::Multipart(multipart_request) => {
+        write!(f, "{} {}", "MULTIPART".blue(), multipart_request.url)?;
+      }
+      Section::Doc(_) => write!(f, "{}", "Doc".bright_blue())?,
+      Section::Empty => write!(f, "{}", "Empty section".black())?,
+    }
+
+    Ok(())
+  }
+}
+
 impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    let resolved_request = &self.0.result.resolved_request;
+    let section = &self.0.result.section;
+    let inline_section_representation = InlineDisplaySection(section);
 
     let curr_time = Local::now();
-    let method = &resolved_request.method;
     let dt = DateTime::from_timestamp_nanos(self.0.result.timestamp as i64)
       .with_timezone(&curr_time.timezone());
     let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
     write!(
       f,
-      "{} {} {}",
+      "{} {}",
       formated_date.black(),
-      method.color(method_color(method)),
-      resolved_request.url
+      inline_section_representation
     )?;
 
     Ok(())
@@ -49,11 +74,8 @@ impl Display for InlineLogEntry {
 
 impl Display for DetailedLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    if let Some(request) = &self.0.request {
-      writeln!(f, "{} {}", "Request".black(), request.green())?;
-    } else {
-      writeln!(f, "{}", "Inline request".purple())?;
-    }
+    let request = &self.0.request;
+    writeln!(f, "{} {}", "Request".black(), request.green())?;
 
     let curr_time = Local::now();
     let curr_timezone = curr_time.timezone();

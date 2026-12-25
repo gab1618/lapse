@@ -1,3 +1,4 @@
+pub mod error;
 pub mod eval;
 pub mod http;
 pub mod runtime;
@@ -6,16 +7,16 @@ pub mod value;
 #[cfg(test)]
 mod test;
 
-use std::{collections::HashMap, fmt::Display};
-
 use mlua::{IntoLua, Lua, Value};
 
-use crate::{env::hook::Event, request::HttpRequest};
+use std::{collections::HashMap, fmt::Display};
+
+use crate::{env::hook::Event, section::Section};
 
 pub struct Runner {
   runtime: Lua,
   hooks: HashMap<Event, Vec<String>>,
-  default_scheme: String,
+  default_scheme: String, // TODO: use it again
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -26,7 +27,7 @@ pub struct ExecutionResult {
   pub headers: HashMap<String, String>,
   pub timestamp: u128,
   pub duration: u128,
-  pub resolved_request: HttpRequest,
+  pub section: Section,
 }
 
 impl IntoLua for ExecutionResult {
@@ -38,7 +39,7 @@ impl IntoLua for ExecutionResult {
     table.set("headers", self.headers)?;
     table.set("timestamp", self.timestamp)?;
     table.set("duration", self.duration)?;
-    table.set("resolved_request", self.resolved_request)?;
+    table.set("section", self.section)?;
 
     Ok(Value::Table(table))
   }

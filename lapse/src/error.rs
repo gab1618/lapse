@@ -1,6 +1,7 @@
 use crate::{
   env::error::EnvError, log::error::LogError, request::error::RequestError,
-  script::error::ScriptError, state::error::StateError, tree::error::TreeError,
+  runner::error::RunnerError, script::error::ScriptError, section::error::SectionParsingError,
+  state::error::StateError, tree::error::TreeError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -27,6 +28,10 @@ pub enum Error {
   Tree(#[from] TreeError),
   #[error(transparent)]
   Script(#[from] ScriptError),
+  #[error(transparent)]
+  SectionParsing(#[from] SectionParsingError),
+  #[error(transparent)]
+  Runner(#[from] RunnerError),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

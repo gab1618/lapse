@@ -90,7 +90,7 @@ impl TryFrom<OpenApi> for LapsePreset {
           description: details.description.unwrap_or_default(),
         };
         let request_file_content = format!("{}", request_file);
-        let file_name = format!("requests/{}.md", method.to_string().to_lowercase());
+        let file_name = format!("documents/{}.ls", method.to_string().to_lowercase());
 
         request_files.push(TemplateEntry::File(file_name, request_file_content));
       }

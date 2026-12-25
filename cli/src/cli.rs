@@ -26,13 +26,14 @@ pub enum Command {
     #[arg(short, long)]
     schema: Option<PathBuf>,
   },
-  /// Lists all requests
+  /// Lists all documents
   Ls {
     /// Base path to list from
     path: Option<String>,
   },
   /// Sends a request
-  Send {
+  #[command(visible_alias = "do")]
+  Execute {
     request: Option<String>,
     /// Prints only response body
     #[arg(long, default_value_t = false)]

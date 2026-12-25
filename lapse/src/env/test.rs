@@ -37,7 +37,7 @@ fn test_read_env() {
   let base_env = lapse.get_env("").unwrap();
 
   ex_env.hooks.insert(
-    Event::PreRequest,
+    Event::PreExecution,
     HookEntry {
       enabled: true,
       scripts: vec![],

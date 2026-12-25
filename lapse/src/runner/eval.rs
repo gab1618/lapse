@@ -165,29 +165,6 @@ mod test {
   }
 
   #[test]
-  fn test_tokenizes_sample_asset() {
-    let http = include_str!("../../assets/with-expr.md")
-      .split_once("---")
-      .unwrap()
-      .0
-      .trim_start_matches('\n');
-
-    let tokens = tokenize(http);
-
-    assert_eq!(
-      tokens,
-      vec![
-        DocumentToken::String(
-          "POST https://example.com/comments\ncontent-type: application/json\n\n{\n  \"name\": \""
-            .to_owned()
-        ),
-        DocumentToken::Expr("env.name".to_owned()),
-        DocumentToken::String("\"\n}\n\n".to_owned()),
-      ]
-    );
-  }
-
-  #[test]
   fn test_expr_with_nested_parens() {
     let tokens = tokenize("${fn(\"a\", nested(1))}");
 

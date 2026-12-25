@@ -2,20 +2,10 @@ use ::http::{HeaderMap, HeaderName, HeaderValue, Method};
 use mlua::{FromLua, IntoLua, Value};
 use reqwest::{Body, Request, Url};
 
-use crate::{Lapse, request::error::RequestError};
-use std::{
-  collections::HashMap,
-  fs::OpenOptions,
-  io::{BufRead, BufReader},
-  str::FromStr as _,
-};
+use crate::request::error::RequestError;
+use std::{collections::HashMap, str::FromStr as _};
 
 pub mod error;
-pub mod http;
-pub mod parsing;
-
-#[cfg(test)]
-mod test;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -24,7 +14,14 @@ pub struct HttpRequest {
   pub method: String,
   pub headers: HashMap<String, String>,
   pub body: String,
-  pub form: HashMap<String, MultipartRequestValue>,
+}
+
+#[cfg_attr(test, derive(Debug, PartialEq))]
+#[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
+pub struct MultipartRequest {
+  pub url: String,
+  pub headers: HashMap<String, String>,
+  pub body: HashMap<String, MultipartRequestValue>,
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -82,7 +79,6 @@ impl IntoLua for HttpRequest {
     table.set("method", self.method)?;
     table.set("headers", self.headers)?;
     table.set("body", self.body)?;
-    table.set("form", self.form)?;
 
     Ok(mlua::Value::Table(table))
   }
@@ -98,14 +94,12 @@ impl FromLua for HttpRequest {
     let method = resolved_table.get::<String>("method")?;
     let headers = resolved_table.get::<HashMap<String, String>>("headers")?;
     let body = resolved_table.get::<String>("body")?;
-    let form = resolved_table.get::<HashMap<String, MultipartRequestValue>>("form")?;
 
     Ok(Self {
       url,
       method,
       headers,
       body,
-      form,
     })
   }
 }
@@ -115,6 +109,23 @@ impl TryFrom<HttpRequest> for reqwest::Request {
 
   fn try_from(value: HttpRequest) -> Result<Self, Self::Error> {
     value.to_reqwest()
+  }
+}
+
+impl MultipartRequest {
+  pub fn headers(&self) -> crate::Result<HeaderMap> {
+    let headers = self
+      .headers
+      .iter()
+      .map(|(key, value)| {
+        Ok((
+          HeaderName::from_str(key).map_err(|_| RequestError::ParseHeader)?,
+          HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+        ))
+      })
+      .collect::<crate::Result<HeaderMap>>()?;
+
+    Ok(headers)
   }
 }
 
@@ -152,65 +163,5 @@ impl HttpRequest {
 
     body.replace(parsed_body);
     Ok(req)
-  }
-}
-
-pub struct RequestHead {
-  pub method: String,
-  pub url: String,
-}
-
-impl Lapse {
-  pub fn get_request_head(&self, name: &str) -> crate::Result<RequestHead> {
-    let file_path = self.requests_path().join(name).with_extension("md");
-    let f = OpenOptions::new()
-      .read(true)
-      .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
-    let r = BufReader::new(f);
-
-    let mut lines = r.lines();
-    let head_line = lines
-      .next()
-      .and_then(Result::ok)
-      .ok_or(RequestError::EmptyRequestFile)?;
-
-    let mut parts = head_line.split(" ");
-    let method = parts.next().ok_or(RequestError::MissingMethod)?;
-    let url = parts.next().ok_or(RequestError::MissingUri)?;
-
-    Ok(RequestHead {
-      method: method.to_owned(),
-      url: url.to_owned(),
-    })
-  }
-  pub fn get_raw_request_http(&self, name: &str) -> crate::Result<String> {
-    let file_path = self.requests_path().join(name).with_extension("md");
-    let f = OpenOptions::new()
-      .read(true)
-      .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
-
-    let r = BufReader::new(f);
-
-    let lines = r.lines();
-
-    let http_lines = lines.take_while(|line| {
-      let is_delimiter = line.as_ref().map(|inner| inner == "---").unwrap_or(true);
-
-      !is_delimiter
-    });
-
-    let resolved_lines = http_lines
-      .map(|line| {
-        let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
-
-        Ok(resolved)
-      })
-      .collect::<crate::Result<Vec<_>>>()?;
-
-    let http_content = resolved_lines.join("\n");
-
-    Ok(http_content)
   }
 }
