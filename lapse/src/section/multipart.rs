@@ -3,7 +3,7 @@ use std::{collections::HashMap, str::FromStr as _};
 use http::{HeaderMap, HeaderName, HeaderValue};
 use mlua::{FromLua, IntoLua, Value};
 
-use crate::request::error::RequestError;
+use crate::section::error::SectionError;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -67,8 +67,8 @@ impl MultipartRequest {
       .iter()
       .map(|(key, value)| {
         Ok((
-          HeaderName::from_str(key).map_err(|_| RequestError::ParseHeader)?,
-          HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+          HeaderName::from_str(key).map_err(|_| SectionError::ParseHeader)?,
+          HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
         ))
       })
       .collect::<crate::Result<HeaderMap>>()?;

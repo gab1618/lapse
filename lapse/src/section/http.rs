@@ -4,7 +4,7 @@ use http::{HeaderMap, HeaderName, HeaderValue, Method};
 use mlua::{FromLua, IntoLua, Value};
 use reqwest::{Body, Request, Url};
 
-use crate::request::error::RequestError;
+use crate::section::error::SectionError;
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -63,8 +63,8 @@ impl HttpRequest {
       .iter()
       .map(|(key, value)| {
         Ok((
-          HeaderName::from_str(key).map_err(|_| RequestError::ParseHeader)?,
-          HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+          HeaderName::from_str(key).map_err(|_| SectionError::ParseHeader)?,
+          HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
         ))
       })
       .collect::<crate::Result<HeaderMap>>()?;
@@ -73,15 +73,15 @@ impl HttpRequest {
   }
   pub fn to_reqwest(&self) -> crate::Result<reqwest::Request> {
     let mut req = Request::new(
-      Method::from_str(&self.method).map_err(RequestError::ParseMethod)?,
-      Url::from_str(&self.url).map_err(|_| RequestError::ParseUrl)?,
+      Method::from_str(&self.method).map_err(SectionError::ParseMethod)?,
+      Url::from_str(&self.url).map_err(|_| SectionError::ParseUrl(self.url.clone()))?,
     );
     let headers = req.headers_mut();
 
     for (name, value) in self.headers.iter() {
       headers.insert(
-        HeaderName::from_str(name).map_err(|_| RequestError::ParseHeader)?,
-        HeaderValue::from_str(value).map_err(|_| RequestError::ParseHeader)?,
+        HeaderName::from_str(name).map_err(|_| SectionError::ParseHeader)?,
+        HeaderValue::from_str(value).map_err(|_| SectionError::ParseHeader)?,
       );
     }
 

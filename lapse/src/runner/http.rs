@@ -7,7 +7,6 @@ use reqwest::Client;
 
 use crate::{
   env::hook::Event,
-  request::error::RequestError,
   runner::{ExecutionResult, Runner, error::RunnerError, url::ensure_url_scheme},
   section::{
     Section,
@@ -59,7 +58,7 @@ impl Runner {
     let client = Client::builder()
       .cookie_store(true)
       .build()
-      .map_err(RequestError::CreateClient)?;
+      .map_err(RunnerError::CreateClient)?;
 
     let mut form = reqwest::multipart::Form::new();
 
@@ -69,7 +68,7 @@ impl Runner {
           form = form
             .file(field.to_string(), f.to_string())
             .await
-            .map_err(|_| RequestError::AddFile)?;
+            .map_err(|_| RunnerError::AddFile)?;
         }
         MultipartRequestValue::Text(s) => {
           form = form.text(field.to_string(), s.to_string());
@@ -87,7 +86,7 @@ impl Runner {
       .multipart(form)
       .send()
       .await
-      .map_err(RequestError::ExecuteRequest)?;
+      .map_err(RunnerError::ExecuteRequest)?;
 
     let log_headers = response
       .headers()
@@ -95,7 +94,7 @@ impl Runner {
       .map(|(name, value)| {
         let str_value = value
           .to_str()
-          .map_err(RequestError::HeaderToStr)?
+          .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
         Ok((name.to_string(), str_value))
@@ -106,7 +105,7 @@ impl Runner {
     let response_body = response
       .text()
       .await
-      .map_err(RequestError::GetResponseBody)?;
+      .map_err(RunnerError::GetResponseBody)?;
 
     if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {
@@ -140,7 +139,7 @@ impl Runner {
     let client = Client::builder()
       .cookie_store(true)
       .build()
-      .map_err(RequestError::CreateClient)?;
+      .map_err(RunnerError::CreateClient)?;
 
     // Ensure scheme
     let ensured_scheme_url = ensure_url_scheme(self.default_scheme.clone(), &request.url)?;
@@ -150,7 +149,7 @@ impl Runner {
     let response = client
       .execute(parsed_request)
       .await
-      .map_err(RequestError::ExecuteRequest)?;
+      .map_err(RunnerError::ExecuteRequest)?;
 
     let log_headers = response
       .headers()
@@ -158,7 +157,7 @@ impl Runner {
       .map(|(name, value)| {
         let str_value = value
           .to_str()
-          .map_err(RequestError::HeaderToStr)?
+          .map_err(RunnerError::HeaderToStr)?
           .to_string();
 
         Ok((name.to_string(), str_value))
@@ -169,7 +168,7 @@ impl Runner {
     let response_body = response
       .text()
       .await
-      .map_err(RequestError::GetResponseBody)?;
+      .map_err(RunnerError::GetResponseBody)?;
 
     if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
       for hook in post_request_hooks {

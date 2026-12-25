@@ -13,7 +13,7 @@ use mlua::{FromLua, IntoLua, Value};
 use crate::{
   Lapse,
   log::ResponseLog,
-  request::error::RequestError,
+  runner::error::RunnerError,
   runner::{ExecutionResult, Runner},
 };
 
@@ -124,7 +124,7 @@ impl Lapse {
     let f = OpenOptions::new()
       .read(true)
       .open(file_path)
-      .map_err(RequestError::ReadRequestFile)?;
+      .map_err(RunnerError::ReadRequestFile)?;
 
     let r = BufReader::new(f);
 
@@ -132,7 +132,7 @@ impl Lapse {
 
     let resolved_lines = lines
       .map(|line| {
-        let resolved = line.map_err(|_| RequestError::ResolveHttpLine)?;
+        let resolved = line.map_err(|_| RunnerError::ResolveHttpLine)?;
 
         Ok(resolved)
       })
