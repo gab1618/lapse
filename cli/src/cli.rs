@@ -26,7 +26,7 @@ pub enum Command {
     #[arg(short, long)]
     schema: Option<PathBuf>,
   },
-  /// Lists all requests
+  /// Lists all documents
   Ls {
     /// Base path to list from
     path: Option<String>,

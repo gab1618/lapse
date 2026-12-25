@@ -29,7 +29,7 @@ impl LapsePreset {
     let base = path.as_ref();
 
     fs::create_dir_all(base.join(".lapse")).map_err(crate::Error::CreateTemplateFile)?;
-    fs::create_dir_all(base.join("requests")).map_err(crate::Error::CreateTemplateFile)?;
+    fs::create_dir_all(base.join("documents")).map_err(crate::Error::CreateTemplateFile)?;
     fs::create_dir_all(base.join("env")).map_err(crate::Error::CreateTemplateFile)?;
     fs::create_dir_all(base.join("scripts")).map_err(crate::Error::CreateTemplateFile)?;
 

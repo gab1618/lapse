@@ -172,14 +172,9 @@ impl HttpRequest {
   }
 }
 
-pub struct RequestHead {
-  pub method: String,
-  pub url: String,
-}
-
 impl Lapse {
-  pub fn read_request_file(&self, name: &str) -> crate::Result<String> {
-    let file_path = self.requests_path().join(name).with_extension("ls");
+  pub fn read_document(&self, name: &str) -> crate::Result<String> {
+    let file_path = self.documents_path().join(name).with_extension("ls");
     let f = OpenOptions::new()
       .read(true)
       .open(file_path)
@@ -197,8 +192,8 @@ impl Lapse {
       })
       .collect::<crate::Result<Vec<_>>>()?;
 
-    let http_content = resolved_lines.join("\n");
+    let full_content = resolved_lines.join("\n");
 
-    Ok(http_content)
+    Ok(full_content)
   }
 }

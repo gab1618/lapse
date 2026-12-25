@@ -1,5 +1,5 @@
 pub enum Resource {
-  Requests,
+  Documents,
   Env,
   Scripts,
 }
@@ -7,7 +7,7 @@ pub enum Resource {
 impl From<Resource> for &'static str {
   fn from(value: Resource) -> Self {
     match value {
-      Resource::Requests => "requests",
+      Resource::Documents => "documents",
       Resource::Env => "env",
       Resource::Scripts => "scripts",
     }

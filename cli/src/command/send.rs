@@ -9,21 +9,21 @@ use colored::Colorize;
 
 pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> crate::Result<()> {
   let lapse = open_lapse()?;
-  let tree = lapse.get_resource_tree(Resource::Requests, None)?;
+  let tree = lapse.get_resource_tree(Resource::Documents, None)?;
 
   let selected_request = select_tree_entry(&tree, request, Default::default())?;
 
   let runner = Runner::from_space(&lapse)?;
-  let raw_req = lapse.read_request_file(&selected_request)?;
+  let raw_section = lapse.read_document(&selected_request)?;
 
   if dry_run {
-    let resolved = runner.eval(&raw_req)?;
+    let resolved = runner.eval(&raw_section)?;
     print!("{resolved}");
     return Ok(());
   }
 
   println!("{}", selected_request.blue());
-  println!("{raw_req}");
+  println!("{raw_section}");
 
   let confirmed = inquire::Confirm::new("Send request?")
     .with_default(true)

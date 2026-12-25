@@ -36,8 +36,8 @@ impl Lapse {
   pub fn path(&self) -> &PathBuf {
     &self.path
   }
-  fn requests_path(&self) -> PathBuf {
-    self.path.join("requests")
+  fn documents_path(&self) -> PathBuf {
+    self.path.join("documents")
   }
   fn logs_path(&self) -> PathBuf {
     self.path.join(".lapse/log")
