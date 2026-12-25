@@ -32,6 +32,7 @@ pub enum Command {
     path: Option<String>,
   },
   /// Sends a request
+  #[command(visible_alias = "do")]
   Execute {
     request: Option<String>,
     /// Prints only response body
