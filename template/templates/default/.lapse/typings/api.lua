@@ -30,12 +30,16 @@ local Lapse = {}
 ---| Lapse.MultipartSection
 
 ---@param name string
----@return Lapse.Section
-function Lapse:get_section(name) end
+---@return table<integer, Lapse.Section>
+function Lapse:get_document(name) end
 
 ---@param section Lapse.Section
 ---@return ExecutionResult
 function Lapse:execute(section) end
+
+---@param section Lapse.Section
+---@return boolean
+function Lapse:is_executable(section) end
 
 ---@class Json
 Json = {}

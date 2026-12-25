@@ -6,7 +6,7 @@ use crate::{
   Lapse,
   env::config::EnvConfig,
   runner::Runner,
-  section::{Section, parsing::parse_section},
+  section::{Section, parsing::parse_document},
 };
 
 pub struct LapseLuaApi {
@@ -25,7 +25,7 @@ impl LapseLuaApi {
 
 impl UserData for LapseLuaApi {
   fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
-    methods.add_method("get_section", |lua, this, name: String| {
+    methods.add_method("get_document", |lua, this, name: String| {
       let raw_doc = this
         .lapse
         .read_document(&name)
@@ -39,12 +39,15 @@ impl UserData for LapseLuaApi {
 
       let evaluated_doc = runner
         .eval(&raw_doc)
-        .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse request: {err}")))?;
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not evaluate document: {err}")))?;
 
-      let parsed = parse_section(&evaluated_doc)
-        .map_err(|_| mlua::Error::RuntimeError("Could not parse request".to_string()))?;
+      let sections = parse_document(&evaluated_doc)
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse document: {err}")))?;
 
-      Ok(parsed)
+      Ok(sections)
+    });
+    methods.add_method("is_executable", |_lua, _this, section: Section| {
+      Ok(section.is_executable())
     });
     methods.add_async_method("execute", |lua, this, section: Section| async move {
       let runner = Runner::new(
