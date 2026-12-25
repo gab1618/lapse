@@ -23,6 +23,7 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Json encoding and decoding utils
 - Enabled safe Stdlib modules
 - Section parsing system
+- Env config file to default template
 
 ### Removed
 
