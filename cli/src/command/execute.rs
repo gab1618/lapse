@@ -7,14 +7,14 @@ use crate::{
 
 use colored::Colorize;
 
-pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> crate::Result<()> {
+pub async fn execute(request: Option<String>, body_only: bool, dry_run: bool) -> crate::Result<()> {
   let lapse = open_lapse()?;
   let tree = lapse.get_resource_tree(Resource::Documents, None)?;
 
-  let selected_request = select_tree_entry(&tree, request, Default::default())?;
+  let selected_document = select_tree_entry(&tree, request, Default::default())?;
 
   let runner = Runner::from_space(&lapse)?;
-  let raw_section = lapse.read_document(&selected_request)?;
+  let raw_section = lapse.read_document(&selected_document)?;
 
   if dry_run {
     let resolved = runner.eval(&raw_section)?;
@@ -22,7 +22,7 @@ pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> cr
     return Ok(());
   }
 
-  println!("{}", selected_request.blue());
+  println!("{}", selected_document.blue());
   println!("{raw_section}");
 
   let confirmed = inquire::Confirm::new("Send request?")
@@ -34,7 +34,7 @@ pub async fn send(request: Option<String>, body_only: bool, dry_run: bool) -> cr
     return Ok(());
   }
 
-  let response = lapse.execute_document(&selected_request).await?;
+  let response = lapse.execute_document(&selected_document).await?;
 
   if body_only {
     print!("{}", response.result.text);

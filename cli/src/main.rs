@@ -39,7 +39,7 @@ async fn entrypoint() -> error::Result<()> {
       body,
       dry_run,
     } => {
-      command::send::send(request, body, dry_run).await?;
+      command::execute::execute(request, body, dry_run).await?;
     }
     Command::Completion { shell } => {
       let mut out = stdout();
