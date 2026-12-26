@@ -1,7 +1,7 @@
 use std::{collections::HashMap, str::FromStr as _};
 
 use http::{HeaderMap, HeaderName, HeaderValue};
-use mlua::{FromLua, IntoLua, Value};
+use mlua::{Error::RuntimeError, FromLua, IntoLua, Value};
 
 use crate::section::{error::SectionError, headers::SectionRequestHeaders};
 
@@ -57,6 +57,35 @@ impl FromLua for MultipartRequestValue {
         "Invalid type for form value: {other}"
       ))),
     }
+  }
+}
+
+impl IntoLua for MultipartRequest {
+  fn into_lua(self, lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Value> {
+    let table = lua.create_table()?;
+
+    table.set("kind", "multipart")?;
+    table.set("is_executable", true)?;
+
+    table.set("url", self.url)?;
+    table.set("headers", self.headers)?;
+    table.set("body", self.body)?;
+
+    Ok(Value::Table(table))
+  }
+}
+
+impl FromLua for MultipartRequest {
+  fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
+    let table = value
+      .as_table()
+      .ok_or(RuntimeError("Expected value to be table".to_string()))?;
+
+    let url = table.get("url")?;
+    let headers = table.get("headers")?;
+    let body = table.get("body")?;
+
+    Ok(Self { url, headers, body })
   }
 }
 

@@ -19,6 +19,9 @@ impl IntoLua for HttpRequest {
   fn into_lua(self, lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Value> {
     let table = lua.create_table()?;
 
+    table.set("kind", "http")?;
+    table.set("is_executable", true)?;
+
     table.set("url", self.url)?;
     table.set("method", self.method)?;
     table.set("headers", self.headers)?;
