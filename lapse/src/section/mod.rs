@@ -114,6 +114,19 @@ impl FromLua for Section {
 
         Ok(Self::Multipart(MultipartRequest { url, headers, body }))
       }
+      "graphql" => {
+        let url = value_table.get("url")?;
+        let query = value_table.get("query")?;
+        let headers = value_table.get("headers")?;
+        let variables = value_table.get("variables")?;
+
+        Ok(Self::GraphQL(GraphQLRequest {
+          url,
+          query,
+          variables,
+          headers,
+        }))
+      }
       "doc" => {
         let content = value_table.get("content")?;
 

@@ -38,10 +38,19 @@ local Lapse = {}
 ---@field is_executable false
 ---@field kind "doc"
 
+---@class Lapse.GraphQLSection
+---@field url string
+---@field headers Headers
+---@field query string
+---@field variables table<string, any>
+---@field is_executable true
+---@field kind "graphql"
+
 ---@alias Lapse.Section
 ---| Lapse.HttpSection
 ---| Lapse.MultipartSection
 ---| Lapse.DocSection
+---| Lapse.GraphQLSection
 
 ---@param name string
 ---@return table<integer, Lapse.Section>

@@ -42,6 +42,7 @@ impl Runner {
       Section::Multipart(multipart_request) => {
         self.execute_multipart_request(multipart_request).await
       }
+      Section::GraphQL(graphql_request) => self.execute_graphql_request(graphql_request).await,
       _ => Err(RunnerError::UnexecutableSection.into()),
     }
   }
