@@ -1,6 +1,7 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use reqwest::Client;
+use serde_json::json;
 
 use crate::{
   env::hook::Event,
@@ -200,6 +201,17 @@ impl Runner {
     &self,
     request: GraphQLRequest,
   ) -> crate::Result<ExecutionResult> {
-    todo!()
+    let as_http = HttpRequest {
+      url: request.url,
+      method: "POST".to_string(),
+      headers: request.headers,
+      body: json!({
+        "query": request.query,
+        "variables": request.variables
+      })
+      .to_string(),
+    };
+
+    self.execute_http_request(as_http).await
   }
 }
