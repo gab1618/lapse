@@ -8,7 +8,6 @@
 ---@field duration number
 ---@field section Lapse.Section
 local ExecutionResult = {}
-
 ---@class Lapse
 local Lapse = {}
 
@@ -50,7 +49,3 @@ function Lapse:get_document(name) end
 ---@param section Lapse.Section
 ---@return ExecutionResult
 function Lapse:execute(section) end
-
----@param section Lapse.Section
----@return boolean
-function Lapse:is_executable(section) end
