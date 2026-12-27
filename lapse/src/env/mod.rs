@@ -103,10 +103,6 @@ impl Lapse {
       let parent_name = env_name_segments.join("/");
       let parent = self.get_env(&parent_name)?;
       resulting_env = parent + resulting_env;
-    } else {
-      // Env is root, so we read the base env as a parent
-      let parent = Env::read(self.env_path());
-      resulting_env = parent + resulting_env;
     }
 
     Ok(resulting_env)
