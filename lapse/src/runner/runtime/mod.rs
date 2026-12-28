@@ -12,7 +12,8 @@ impl Runner {
   pub fn from_space(space: &Lapse) -> crate::Result<Self> {
     let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
 
-    let mut env = space.get_env(&space.current_env().unwrap_or_default())?;
+    let curr_env_name = &space.current_env().unwrap_or_default();
+    let mut env = space.get_env(curr_env_name)?;
 
     runtime.globals().set("Env", env.variables)?;
     runtime.globals().set("Secret", env.secrets)?;

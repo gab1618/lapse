@@ -1,5 +1,3 @@
-use std::sync::Arc;
-
 use mlua::{UserData, UserDataMethods};
 
 use crate::{
@@ -10,16 +8,13 @@ use crate::{
 };
 
 pub struct LapseLuaApi {
-  lapse: Arc<Lapse>,
+  lapse: Lapse,
   config: EnvConfig,
 }
 
 impl LapseLuaApi {
   pub fn new(lapse: Lapse, config: EnvConfig) -> Self {
-    Self {
-      lapse: Arc::new(lapse),
-      config,
-    }
+    Self { lapse, config }
   }
 }
 

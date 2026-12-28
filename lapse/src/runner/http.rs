@@ -15,23 +15,36 @@ use crate::{
 };
 
 impl Runner {
-  pub async fn execute(&self, req: &str) -> crate::Result<ExecutionResult> {
-    if let Some(pre_request_hooks) = self.hooks.get(&Event::PreExecution) {
-      for hook in pre_request_hooks {
+  async fn execute_hooks(&self, event: Event) -> crate::Result<()> {
+    if let Some(hooks) = self.hooks.get(&event) {
+      for hook in hooks {
         let loaded = self.runtime.load(hook);
         loaded.exec_async().await?;
       }
     }
+
+    Ok(())
+  }
+  pub async fn execute(&self, req: &str) -> crate::Result<ExecutionResult> {
+    self.execute_hooks(Event::PreEvaluation).await?;
     let resolved = self.eval(req)?;
 
+    self.execute_hooks(Event::PostEvaluation).await?;
+
     let parsed_sections = parse_document(&resolved)?;
+
+    self.execute_hooks(Event::PostParsing).await?;
 
     let executable_section = parsed_sections
       .into_iter()
       .find(|section| section.is_executable())
       .ok_or(RunnerError::NoExecutableSection)?;
 
-    self.execute_section(executable_section).await
+    self.execute_hooks(Event::PreExecution).await?;
+    let result = self.execute_section(executable_section).await?;
+    self.execute_hooks(Event::PostExecution).await?;
+
+    Ok(result)
   }
 
   pub async fn execute_section(&self, section: Section) -> crate::Result<ExecutionResult> {
@@ -108,12 +121,6 @@ impl Runner {
       .await
       .map_err(RunnerError::GetResponseBody)?;
 
-    if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
-      for hook in post_request_hooks {
-        let loaded = self.runtime.load(hook);
-        loaded.exec_async().await?;
-      }
-    }
     let response = ExecutionResult {
       text: response_body,
       status: status_code,
@@ -173,13 +180,6 @@ impl Runner {
       .text()
       .await
       .map_err(RunnerError::GetResponseBody)?;
-
-    if let Some(post_request_hooks) = self.hooks.get(&Event::PostExecution) {
-      for hook in post_request_hooks {
-        let loaded = self.runtime.load(hook);
-        loaded.exec_async().await?;
-      }
-    }
 
     let response = ExecutionResult {
       text: response_body,

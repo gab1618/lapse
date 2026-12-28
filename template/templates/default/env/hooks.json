@@ -1,4 +1,16 @@
 {
+  "pre-evaluation": {
+    "enabled": false,
+    "scripts": []
+  },
+  "post-evaluation": {
+    "enabled": false,
+    "scripts": []
+  },
+  "post-parsing": {
+    "enabled": false,
+    "scripts": []
+  },
   "pre-execution": {
     "enabled": false,
     "scripts": []

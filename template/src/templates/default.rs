@@ -35,8 +35,12 @@ impl Default for LapsePreset {
       ),
       Dir(".lapse/typings".to_string()),
       File(
-        ".lapse/typings/api.lua".to_string(),
-        include_str!("../../templates/default/.lapse/typings/api.lua").to_string(),
+        ".lapse/typings/lapse.lua".to_string(),
+        include_str!("../../templates/default/.lapse/typings/lapse.lua").to_string(),
+      ),
+      File(
+        ".lapse/typings/json.lua".to_string(),
+        include_str!("../../templates/default/.lapse/typings/json.lua").to_string(),
       ),
       File(
         ".lapse/typings/globals.lua".to_string(),
