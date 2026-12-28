@@ -4,7 +4,6 @@ pub mod env;
 pub mod error;
 pub mod log;
 pub mod runner;
-pub mod script;
 pub mod section;
 pub mod state;
 pub mod tree;
