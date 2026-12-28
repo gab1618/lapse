@@ -1,3 +1,4 @@
+mod ctx;
 pub mod error;
 pub mod eval;
 pub mod http;
@@ -9,7 +10,7 @@ pub mod value;
 #[cfg(test)]
 mod test;
 
-use mlua::{IntoLua, Lua, Value};
+use mlua::{FromLua, IntoLua, Lua, Value};
 
 use std::{collections::HashMap, fmt::Display};
 
@@ -47,6 +48,28 @@ impl IntoLua for ExecutionResult {
     table.set("section", self.section)?;
 
     Ok(Value::Table(table))
+  }
+}
+
+impl FromLua for ExecutionResult {
+  fn from_lua(value: Value, _lua: &Lua) -> mlua::prelude::LuaResult<Self> {
+    let table = value.as_table().expect("TODO handle this error");
+
+    let status = table.get("status")?;
+    let text = table.get("text")?;
+    let headers = table.get("headers")?;
+    let timestamp = table.get("timestamp")?;
+    let duration = table.get("duration")?;
+    let section = table.get("section")?;
+
+    Ok(Self {
+      text,
+      status,
+      headers,
+      timestamp,
+      duration,
+      section,
+    })
   }
 }
 

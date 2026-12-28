@@ -3,11 +3,7 @@
     "enabled": false,
     "scripts": []
   },
-  "post-evaluation": {
-    "enabled": false,
-    "scripts": []
-  },
-  "post-parsing": {
+  "pre-parsing": {
     "enabled": false,
     "scripts": []
   },

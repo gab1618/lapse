@@ -1,4 +1,7 @@
-use crate::{Lapse, runner::Runner};
+use crate::{
+  Lapse,
+  runner::{Runner, ctx::RuntimeExecutionCtx},
+};
 use mlua::{Lua, LuaOptions, StdLib};
 use std::fs;
 
@@ -15,8 +18,9 @@ impl Runner {
     let curr_env_name = &space.current_env().unwrap_or_default();
     let mut env = space.get_env(curr_env_name)?;
 
-    runtime.globals().set("Env", env.variables)?;
-    runtime.globals().set("Secret", env.secrets)?;
+    let globals = runtime.globals();
+    globals.set("Env", env.variables)?;
+    globals.set("Secret", env.secrets)?;
 
     let default_scheme = env.config.default_scheme.to_string();
 
@@ -24,8 +28,8 @@ impl Runner {
     let config = std::mem::take(&mut env.config);
 
     let lapse_api = LapseLuaApi::new(space.clone(), config);
-    runtime.globals().set("Lapse", lapse_api)?;
-    runtime.globals().set("Json", LapseJsonApi)?;
+    globals.set("Lapse", lapse_api)?;
+    globals.set("Json", LapseJsonApi)?;
 
     let hooks = env
       .hooks
@@ -44,7 +48,6 @@ impl Runner {
         Some((event, scripts))
       })
       .collect();
-
     Ok(Self {
       runtime,
       hooks,
@@ -55,6 +58,20 @@ impl Runner {
   pub async fn run(&self, content: &str) -> crate::Result<()> {
     let loaded = self.runtime.load(content);
     loaded.exec_async().await?;
+
+    Ok(())
+  }
+  pub(crate) fn get_execution_ctx(&self) -> crate::Result<RuntimeExecutionCtx> {
+    let ctx = self
+      .runtime
+      .globals()
+      .get("Ctx")
+      .expect("TODO handle this err");
+    Ok(ctx)
+  }
+  pub(crate) fn set_execution_ctx(&self, ctx: RuntimeExecutionCtx) -> crate::Result<()> {
+    let globals = self.runtime.globals();
+    globals.set("Ctx", ctx).expect("TODO handle this");
 
     Ok(())
   }
