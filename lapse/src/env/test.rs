@@ -33,9 +33,6 @@ fn test_read_env() {
   ex_env
     .variables
     .insert("name".to_string(), Value::String("John".to_string()));
-
-  let base_env = lapse.get_env("").unwrap();
-
   ex_env.hooks.insert(
     Event::PreExecution,
     HookEntry {
@@ -48,7 +45,7 @@ fn test_read_env() {
 
   let found_env = lapse.get_env("env").unwrap();
 
-  assert_eq!(base_env + ex_env, found_env);
+  assert_eq!(ex_env, found_env);
 }
 
 #[test]
