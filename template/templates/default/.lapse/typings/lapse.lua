@@ -42,6 +42,35 @@ local Lapse = {}
 ---| Lapse.MultipartSection
 ---| Lapse.DocSection
 
+---@alias ExecutionStage
+---| "pre-evaluation"
+---| "pre-parsing"
+---| "pre-execution"
+---| "post-execution"
+
+---@class PreEvalExecutionCtx
+---@field stage "pre-evaluation"
+---@field payload string
+
+---@class PreParsingExecutionCtx
+---@field stage "pre-parsing"
+---@field payload string
+
+---@class PreExeExecutionCtx
+---@field stage "pre-execution"
+---@field payload Lapse.Section
+
+---@class PostExeExecutionCtx
+---@field stage "post-execution"
+---@field payload ExecutionResult
+
+---@alias ExecutionContext
+---| PreEvalExecutionCtx
+---| PreParsingExecutionCtx
+---| PreExeExecutionCtx
+---| PostExeExecutionCtx
+---| nil
+
 ---@param name string
 ---@return table<integer, Lapse.Section>
 function Lapse:get_document(name) end

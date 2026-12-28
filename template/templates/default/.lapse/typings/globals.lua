@@ -6,3 +6,6 @@ Secret = {}
 
 ---@type Lapse
 Lapse = {}
+
+---@type ExecutionContext
+Ctx = nil
