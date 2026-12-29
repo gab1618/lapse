@@ -42,9 +42,11 @@ impl FromLua for Event {
   fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
     let name = value
       .as_string()
-      .expect("TODO handle this error")
-      .to_str()
-      .expect("TODO handle this error")
+      .ok_or(RuntimeError(format!(
+        "Expected value to be string, got {} instead",
+        value.type_name()
+      )))?
+      .to_str()?
       .to_string();
 
     match name.as_str() {
@@ -67,7 +69,10 @@ impl FromLua for AddHookInput {
     value: mlua::prelude::LuaValue,
     _lua: &mlua::prelude::Lua,
   ) -> mlua::prelude::LuaResult<Self> {
-    let table = value.as_table().expect("TODO handle this error");
+    let table = value.as_table().ok_or(RuntimeError(format!(
+      "Expected value to be table, got {} instead",
+      value.type_name()
+    )))?;
 
     let handler = table.get("handler")?;
     let event = table.get("event")?;

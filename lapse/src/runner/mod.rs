@@ -10,7 +10,7 @@ pub mod value;
 #[cfg(test)]
 mod test;
 
-use mlua::{FromLua, IntoLua, Lua, Value};
+use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Value};
 
 use std::{cell::RefCell, fmt::Display, path::PathBuf, rc::Rc};
 
@@ -55,7 +55,10 @@ impl IntoLua for ExecutionResult {
 
 impl FromLua for ExecutionResult {
   fn from_lua(value: Value, _lua: &Lua) -> mlua::prelude::LuaResult<Self> {
-    let table = value.as_table().expect("TODO handle this error");
+    let table = value.as_table().ok_or(RuntimeError(format!(
+      "Expected value to be table, got {} instead",
+      value.type_name()
+    )))?;
 
     let status = table.get("status")?;
     let text = table.get("text")?;
