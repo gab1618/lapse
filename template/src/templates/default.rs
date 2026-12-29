@@ -18,10 +18,6 @@ impl Default for LapsePreset {
         include_str!("../../templates/default/env/secrets.json").to_string(),
       ),
       File(
-        "env/hooks.json".to_string(),
-        include_str!("../../templates/default/env/hooks.json").to_string(),
-      ),
-      File(
         "env/config.json".to_string(),
         include_str!("../../templates/default/env/config.json").to_string(),
       ),

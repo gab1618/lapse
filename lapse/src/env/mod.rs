@@ -4,11 +4,7 @@ use serde::de::DeserializeOwned;
 
 use crate::{
   Lapse,
-  env::{
-    config::EnvConfig,
-    error::EnvError,
-    hook::{Event, HookEntry},
-  },
+  env::{config::EnvConfig, error::EnvError},
   runner::value::Value,
 };
 
@@ -24,7 +20,6 @@ pub mod hook;
 pub struct Env {
   pub variables: HashMap<String, Value>,
   pub secrets: HashMap<String, Value>,
-  pub hooks: HashMap<Event, HookEntry>,
   pub config: EnvConfig,
 }
 
@@ -39,10 +34,6 @@ impl std::ops::Add for Env {
 
     for (key, secret) in rhs.secrets {
       self.secrets.insert(key, secret);
-    }
-
-    for (key, hook) in rhs.hooks {
-      self.hooks.insert(key, hook);
     }
 
     self.config = rhs.config;
@@ -69,7 +60,6 @@ impl Env {
     Self {
       variables: Self::read_resource(path.join("variables.json")),
       secrets: Self::read_resource(path.join("secrets.json")),
-      hooks: Self::read_resource(path.join("hooks.json")),
       config: Self::read_resource(path.join("config.json")),
     }
   }

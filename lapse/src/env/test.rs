@@ -1,13 +1,6 @@
 use std::collections::HashMap;
 
-use crate::{
-  env::{
-    Env,
-    hook::{Event, HookEntry},
-  },
-  runner::value::Value,
-  test::TempLapse,
-};
+use crate::{env::Env, runner::value::Value, test::TempLapse};
 
 #[test]
 fn test_switch_env() {
@@ -33,13 +26,6 @@ fn test_read_env() {
   ex_env
     .variables
     .insert("name".to_string(), Value::String("John".to_string()));
-  ex_env.hooks.insert(
-    Event::PreExecution,
-    HookEntry {
-      enabled: true,
-      scripts: vec![],
-    },
-  );
 
   lapse.set_env(&ex_env, "env").unwrap();
 
