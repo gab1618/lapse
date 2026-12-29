@@ -1,7 +1,8 @@
 use std::{
+  cell::RefCell,
   collections::HashMap,
   ops::{Deref, DerefMut},
-  sync::{Arc, Mutex},
+  rc::Rc,
 };
 
 use mlua::{FromLua, Function, IntoLua, UserData, Value};
@@ -42,7 +43,7 @@ impl IntoLua for AddHookInput {
 pub struct Hooks(HashMap<Event, Vec<Function>>);
 
 pub struct HooksApi {
-  hooks: Arc<Mutex<Hooks>>,
+  hooks: Rc<RefCell<Hooks>>,
 }
 
 impl Deref for Hooks {
@@ -61,7 +62,7 @@ impl DerefMut for Hooks {
 impl UserData for HooksApi {
   fn add_methods<M: mlua::prelude::LuaUserDataMethods<Self>>(methods: &mut M) {
     methods.add_method_mut("add", |_lua, this, input: AddHookInput| {
-      let mut hooks = this.hooks.lock().expect("TODO handle this error");
+      let mut hooks = this.hooks.borrow_mut();
       hooks.add(input);
       Ok(())
     });
@@ -77,7 +78,7 @@ impl Hooks {
 }
 
 impl HooksApi {
-  pub fn new(hooks: Arc<Mutex<Hooks>>) -> Self {
+  pub fn new(hooks: Rc<RefCell<Hooks>>) -> Self {
     Self { hooks }
   }
 }

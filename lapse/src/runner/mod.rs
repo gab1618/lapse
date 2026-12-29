@@ -12,10 +12,7 @@ mod test;
 
 use mlua::{FromLua, IntoLua, Lua, Value};
 
-use std::{
-  fmt::Display,
-  sync::{Arc, Mutex},
-};
+use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 use crate::{
   runner::runtime::hooks::Hooks,
@@ -24,7 +21,7 @@ use crate::{
 
 pub struct Runner {
   runtime: Lua,
-  hooks: Arc<Mutex<Hooks>>,
+  hooks: Rc<RefCell<Hooks>>,
   default_scheme: String,
 }
 

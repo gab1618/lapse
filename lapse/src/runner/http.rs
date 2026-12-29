@@ -19,7 +19,7 @@ impl Runner {
   /// Executes the hooks corresponding to the current execution stage and also updates the current
   /// execution context
   async fn execute_hooks(&self, mut ctx: RuntimeExecutionCtx) -> crate::Result<()> {
-    let hooks = self.hooks.lock().expect("TODO handle this error");
+    let hooks = self.hooks.borrow();
     let found_hooks = hooks.get(&ctx.as_event());
     if let Some(hooks) = found_hooks {
       for hook in hooks {

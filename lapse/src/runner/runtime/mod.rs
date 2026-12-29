@@ -1,7 +1,4 @@
-use std::{
-  fs,
-  sync::{Arc, Mutex},
-};
+use std::{cell::RefCell, fs, rc::Rc};
 
 use crate::{
   Lapse,
@@ -36,7 +33,7 @@ impl Runner {
     globals.set("Lapse", lapse_api)?;
     globals.set("Json", LapseJsonApi)?;
 
-    let hooks = Arc::new(Mutex::new(Default::default()));
+    let hooks = Rc::new(RefCell::new(Default::default()));
 
     let mut runner = Self {
       runtime,
