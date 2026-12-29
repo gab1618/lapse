@@ -44,7 +44,7 @@ impl Runner {
       default_scheme,
     };
 
-    runner.execute_initialization_module(&space)?;
+    runner.execute_initialization_module(space)?;
 
     Ok(runner)
   }

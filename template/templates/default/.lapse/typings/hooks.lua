@@ -9,14 +9,20 @@
 ---@class Hooks
 Hooks = {}
 
----@alias InputHandlerPayload
+---@alias HookHandler fun(ctx: HookHandlerCtx): HookHandlerCtx | nil
+
+---@class HookHandlerCtx
+---@field stage Event
+---@field payload HandlerPayload
+
+---@alias HandlerPayload
 ---| string
 ---| Lapse.Section
 ---| ExecutionResult
 
 ---@class AddHookInput
 ---@field event Event
----@field handler fun(payload: InputHandlerPayload): InputHandlerPayload | nil
+---@field handler HookHandler
 
 ---@param input AddHookInput
 function Hooks:add(input) end
