@@ -22,7 +22,7 @@ impl IntoLua for SectionRequestHeader {
 
 impl FromLua for SectionRequestHeader {
   fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
-    let table = value.as_table().expect("Missing error handling");
+    let table = value.as_table().expect("TODO Missing error handling");
 
     let name = table.get("name")?;
     let value = table.get("value")?;
@@ -54,7 +54,7 @@ impl FromLua for SectionRequestHeaders {
     value: mlua::prelude::LuaValue,
     _lua: &mlua::prelude::Lua,
   ) -> mlua::prelude::LuaResult<Self> {
-    let as_table = value.as_table().expect("Missing error handling");
+    let as_table = value.as_table().expect("TODO handle error");
 
     let mut result = SectionRequestHeaders::default();
 
