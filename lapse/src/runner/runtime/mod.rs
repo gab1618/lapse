@@ -35,27 +35,30 @@ impl Runner {
 
     let hooks = Rc::new(RefCell::new(Default::default()));
 
-    let mut runner = Self {
+    let init_module_path = space.lua_path().join("init.lua");
+
+    let runner = Self {
       runtime,
       ctx: Default::default(),
+      init_module_path,
       hooks,
       default_scheme,
     };
 
-    runner.execute_initialization_module(space)?;
-
     Ok(runner)
   }
 
-  fn execute_initialization_module(&mut self, lapse: &Lapse) -> crate::Result<()> {
+  pub(crate) async fn load_initialization_module(&mut self) -> crate::Result<()> {
     let globals = self.runtime.globals();
     globals
       .set("Hooks", HooksApi::new(self.hooks.clone()))
       .expect("TODO handle this");
-    let init_file_path = lapse.lua_path().join("init.lua");
-    let init_file_content = fs::read_to_string(init_file_path).expect("TODO handle this error");
+    let init_file_content = fs::read_to_string(&self.init_module_path).unwrap_or_default();
     let init_module = self.runtime.load(init_file_content);
-    init_module.exec().expect("TODO handle this error");
+    init_module
+      .exec_async()
+      .await
+      .expect("TODO handle this error");
 
     // Hooks API is only meant to be available at initialization time
     globals.remove("Hooks").expect("TODO handle this error");

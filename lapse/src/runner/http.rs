@@ -33,6 +33,7 @@ impl Runner {
     Ok(())
   }
   pub async fn execute(&mut self, req: &str) -> crate::Result<ExecutionResult> {
+    self.load_initialization_module().await?;
     self
       .execute_hooks(RuntimeExecutionCtx::PreEvaluation(req.to_string()))
       .await?;
