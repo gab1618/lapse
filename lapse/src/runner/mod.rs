@@ -15,13 +15,14 @@ use mlua::{FromLua, IntoLua, Lua, Value};
 use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 use crate::{
-  runner::runtime::hooks::Hooks,
+  runner::{ctx::RuntimeExecutionCtx, runtime::hooks::Hooks},
   section::{Section, headers::SectionRequestHeaders},
 };
 
 pub struct Runner {
   runtime: Lua,
   hooks: Rc<RefCell<Hooks>>,
+  ctx: Option<RuntimeExecutionCtx>,
   default_scheme: String,
 }
 
@@ -88,8 +89,9 @@ impl Runner {
   pub fn new(runtime: Lua, default_scheme: String) -> Self {
     Self {
       runtime,
-      hooks: Default::default(),
       default_scheme,
+      ctx: Default::default(),
+      hooks: Default::default(),
     }
   }
 }

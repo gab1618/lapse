@@ -156,7 +156,7 @@ impl Lapse {
   }
   pub async fn execute_document(&self, name: &str) -> crate::Result<ResponseLog> {
     let req = self.read_document(name)?;
-    let runner = Runner::from_space(self)?;
+    let mut runner = Runner::from_space(self)?;
 
     let response = runner.execute(&req).await?;
 

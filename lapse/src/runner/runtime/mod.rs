@@ -37,6 +37,7 @@ impl Runner {
 
     let mut runner = Self {
       runtime,
+      ctx: Default::default(),
       hooks,
       default_scheme,
     };
@@ -68,18 +69,10 @@ impl Runner {
 
     Ok(())
   }
-  pub(crate) fn get_execution_ctx(&self) -> crate::Result<RuntimeExecutionCtx> {
-    let ctx = self
-      .runtime
-      .globals()
-      .get("Ctx")
-      .expect("TODO handle this err");
-    Ok(ctx)
+  pub(crate) fn get_execution_ctx(&self) -> Option<RuntimeExecutionCtx> {
+    self.ctx.clone()
   }
-  pub(crate) fn set_execution_ctx(&self, ctx: RuntimeExecutionCtx) -> crate::Result<()> {
-    let globals = self.runtime.globals();
-    globals.set("Ctx", ctx).expect("TODO handle this");
-
-    Ok(())
+  pub(crate) fn set_execution_ctx(&mut self, ctx: RuntimeExecutionCtx) {
+    self.ctx = Some(ctx);
   }
 }

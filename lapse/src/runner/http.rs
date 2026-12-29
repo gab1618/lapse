@@ -16,9 +16,9 @@ use crate::{
 };
 
 impl Runner {
-  /// Executes the hooks corresponding to the current execution stage and also updates the current
-  /// execution context
-  async fn execute_hooks(&self, mut ctx: RuntimeExecutionCtx) -> crate::Result<()> {
+  /// Executes the hooks corresponding to the given execution stage and also updates the current
+  /// execution context with the values already modified by the hooks
+  async fn execute_hooks(&mut self, mut ctx: RuntimeExecutionCtx) -> crate::Result<()> {
     let hooks = self.hooks.borrow();
     let found_hooks = hooks.get(&ctx.as_event());
     if let Some(hooks) = found_hooks {
@@ -26,18 +26,19 @@ impl Runner {
         ctx = hook.call(ctx).unwrap();
       }
     }
+    drop(hooks);
 
-    self.set_execution_ctx(ctx)?;
+    self.set_execution_ctx(ctx);
 
     Ok(())
   }
-  pub async fn execute(&self, req: &str) -> crate::Result<ExecutionResult> {
+  pub async fn execute(&mut self, req: &str) -> crate::Result<ExecutionResult> {
     self
       .execute_hooks(RuntimeExecutionCtx::PreEvaluation(req.to_string()))
       .await?;
 
     loop {
-      let curr_ctx = self.get_execution_ctx()?;
+      let curr_ctx = self.get_execution_ctx().expect("TODO handle this error");
       match curr_ctx {
         RuntimeExecutionCtx::PostExecution(execution_result) => return Ok(execution_result),
         _ => self.next(curr_ctx).await?,
@@ -47,7 +48,7 @@ impl Runner {
 
   /// Executes current execution context and then forwards to next stage, while also triggering the
   /// corresponding events
-  async fn next(&self, ctx: RuntimeExecutionCtx) -> crate::Result<()> {
+  async fn next(&mut self, ctx: RuntimeExecutionCtx) -> crate::Result<()> {
     match ctx {
       RuntimeExecutionCtx::PreEvaluation(content) => {
         let resolved = self.eval(&content)?;
