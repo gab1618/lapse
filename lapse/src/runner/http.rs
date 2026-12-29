@@ -23,8 +23,7 @@ impl Runner {
     let found_hooks = hooks.get(&ctx.as_event());
     if let Some(hooks) = found_hooks {
       for hook in hooks {
-        let result = hook.call(ctx.clone()).unwrap();
-        ctx = result;
+        ctx = hook.call(ctx).unwrap();
       }
     }
 
