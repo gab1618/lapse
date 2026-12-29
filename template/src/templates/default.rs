@@ -33,6 +33,11 @@ impl Default for LapsePreset {
         ".luarc.json".to_string(),
         include_str!("../../templates/default/.luarc.json").to_string(),
       ),
+      Dir("lua".to_string()),
+      File(
+        "lua/init.lua".to_string(),
+        include_str!("../../templates/default/lua/init.lua").to_string(),
+      ),
       Dir(".lapse/typings".to_string()),
       File(
         ".lapse/typings/lapse.lua".to_string(),

@@ -32,6 +32,7 @@ impl LapsePreset {
     fs::create_dir_all(base.join("documents")).map_err(crate::Error::CreateTemplateFile)?;
     fs::create_dir_all(base.join("env")).map_err(crate::Error::CreateTemplateFile)?;
     fs::create_dir_all(base.join("scripts")).map_err(crate::Error::CreateTemplateFile)?;
+    fs::create_dir_all(base.join("lua")).map_err(crate::Error::CreateTemplateFile)?;
 
     Ok(())
   }

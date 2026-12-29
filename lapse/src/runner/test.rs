@@ -40,7 +40,7 @@ fn eval_ctx(variables: HashMap<String, Value>) -> crate::Result<Runner> {
 
   runtime.globals().set("Env", variables)?;
 
-  Ok(Runner::new(runtime, Default::default(), Default::default()))
+  Ok(Runner::new(runtime, Default::default()))
 }
 
 #[test]

@@ -49,4 +49,7 @@ impl Lapse {
   fn scripts_path(&self) -> PathBuf {
     self.path.join("scripts")
   }
+  fn lua_path(&self) -> PathBuf {
+    self.path.join("lua")
+  }
 }

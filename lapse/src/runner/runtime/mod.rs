@@ -1,13 +1,18 @@
+use std::{
+  fs,
+  sync::{Arc, Mutex},
+};
+
 use crate::{
   Lapse,
-  runner::{Runner, ctx::RuntimeExecutionCtx},
+  runner::{Runner, ctx::RuntimeExecutionCtx, runtime::hooks::HooksApi},
 };
 use mlua::{Lua, LuaOptions, StdLib};
-use std::fs;
 
 use json::LapseJsonApi;
 use lapse::LapseLuaApi;
 
+pub mod hooks;
 mod json;
 mod lapse;
 
@@ -31,28 +36,33 @@ impl Runner {
     globals.set("Lapse", lapse_api)?;
     globals.set("Json", LapseJsonApi)?;
 
-    let hooks = env
-      .hooks
-      .into_iter()
-      .filter_map(|(event, entry)| {
-        if !entry.enabled {
-          return None;
-        }
-        let scripts = entry
-          .scripts
-          .iter()
-          .map(|entry| space.scripts_path().join(entry))
-          .filter_map(|path| fs::read_to_string(path).ok())
-          .collect::<Vec<String>>();
+    let hooks = Arc::new(Mutex::new(Default::default()));
 
-        Some((event, scripts))
-      })
-      .collect();
-    Ok(Self {
+    let mut runner = Self {
       runtime,
       hooks,
       default_scheme,
-    })
+    };
+
+    runner.execute_initialization_module(&space)?;
+
+    Ok(runner)
+  }
+
+  fn execute_initialization_module(&mut self, lapse: &Lapse) -> crate::Result<()> {
+    let globals = self.runtime.globals();
+    globals
+      .set("Hooks", HooksApi::new(self.hooks.clone()))
+      .expect("TODO handle this");
+    let init_file_path = lapse.lua_path().join("init.lua");
+    let init_file_content = fs::read_to_string(init_file_path).expect("TODO handle this error");
+    let init_module = self.runtime.load(init_file_content);
+    init_module.exec().expect("TODO handle this error");
+
+    // Hooks API is only meant to be available at initialization time
+    globals.remove("Hooks").expect("TODO handle this error");
+
+    Ok(())
   }
 
   pub async fn run(&self, content: &str) -> crate::Result<()> {

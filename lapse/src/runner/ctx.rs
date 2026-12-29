@@ -2,6 +2,7 @@ use mlua::{Error::RuntimeError, FromLua, IntoLua, Value};
 
 use crate::{env::hook::Event, runner::ExecutionResult, section::Section};
 
+#[derive(Clone)]
 pub enum RuntimeExecutionCtx {
   PreEvaluation(String),
   PreParsing(String),

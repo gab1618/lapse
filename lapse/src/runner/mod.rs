@@ -12,16 +12,19 @@ mod test;
 
 use mlua::{FromLua, IntoLua, Lua, Value};
 
-use std::{collections::HashMap, fmt::Display};
+use std::{
+  fmt::Display,
+  sync::{Arc, Mutex},
+};
 
 use crate::{
-  env::hook::Event,
+  runner::runtime::hooks::Hooks,
   section::{Section, headers::SectionRequestHeaders},
 };
 
 pub struct Runner {
   runtime: Lua,
-  hooks: HashMap<Event, Vec<String>>,
+  hooks: Arc<Mutex<Hooks>>,
   default_scheme: String,
 }
 
@@ -85,10 +88,10 @@ impl Display for ExecutionResult {
 }
 
 impl Runner {
-  pub fn new(runtime: Lua, hooks: HashMap<Event, Vec<String>>, default_scheme: String) -> Self {
+  pub fn new(runtime: Lua, default_scheme: String) -> Self {
     Self {
       runtime,
-      hooks,
+      hooks: Default::default(),
       default_scheme,
     }
   }
