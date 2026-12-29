@@ -7,5 +7,5 @@ Secret = {}
 ---@type Lapse
 Lapse = {}
 
----@type ExecutionContext
-Ctx = nil
+---@type Hooks
+Hooks = {}
