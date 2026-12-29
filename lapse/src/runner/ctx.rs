@@ -1,6 +1,9 @@
 use mlua::{Error::RuntimeError, FromLua, IntoLua, Value};
 
-use crate::{env::hook::Event, runner::ExecutionResult, section::Section};
+use crate::{
+  runner::{ExecutionResult, runtime::hooks::Event},
+  section::Section,
+};
 
 #[derive(Clone)]
 pub enum RuntimeExecutionCtx {

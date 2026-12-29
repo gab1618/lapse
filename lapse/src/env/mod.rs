@@ -13,7 +13,6 @@ mod test;
 
 pub mod config;
 pub mod error;
-pub mod hook;
 
 #[cfg_attr(test, derive(PartialEq, Debug))]
 #[derive(Default)]
