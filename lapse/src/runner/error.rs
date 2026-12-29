@@ -20,4 +20,6 @@ pub enum RunnerError {
   CreateClient(#[source] reqwest::Error),
   #[error("Could not read script: {0}")]
   ReadScriptFile(#[source] std::io::Error),
+  #[error("Execution context not found")]
+  ExecutionContextNotFound,
 }

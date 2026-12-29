@@ -50,18 +50,13 @@ impl Runner {
 
   pub(crate) async fn load_initialization_module(&mut self) -> crate::Result<()> {
     let globals = self.runtime.globals();
-    globals
-      .set("Hooks", HooksApi::new(self.hooks.clone()))
-      .expect("TODO handle this");
+    globals.set("Hooks", HooksApi::new(self.hooks.clone()))?;
     let init_file_content = fs::read_to_string(&self.init_module_path).unwrap_or_default();
     let init_module = self.runtime.load(init_file_content);
-    init_module
-      .exec_async()
-      .await
-      .expect("TODO handle this error");
+    init_module.exec_async().await?;
 
     // Hooks API is only meant to be available at initialization time
-    globals.remove("Hooks").expect("TODO handle this error");
+    globals.remove("Hooks")?;
 
     Ok(())
   }

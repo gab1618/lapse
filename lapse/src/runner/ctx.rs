@@ -42,7 +42,10 @@ impl IntoLua for RuntimeExecutionCtx {
 
 impl FromLua for RuntimeExecutionCtx {
   fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
-    let table = value.as_table().expect("TODO Handle this");
+    let table = value.as_table().ok_or(RuntimeError(format!(
+      "Expected value to be table, got {} instead",
+      value.type_name()
+    )))?;
 
     let stage = table.get::<String>("stage")?;
 

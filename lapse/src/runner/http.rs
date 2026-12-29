@@ -39,7 +39,9 @@ impl Runner {
       .await?;
 
     loop {
-      let curr_ctx = self.get_execution_ctx().expect("TODO handle this error");
+      let curr_ctx = self
+        .get_execution_ctx()
+        .ok_or(RunnerError::ExecutionContextNotFound)?;
       match curr_ctx {
         RuntimeExecutionCtx::PostExecution(execution_result) => return Ok(execution_result),
         _ => self.next(curr_ctx).await?,
