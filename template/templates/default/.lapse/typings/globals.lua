@@ -6,6 +6,3 @@ Secret = {}
 
 ---@type Lapse
 Lapse = {}
-
----@type Hooks
-Hooks = {}

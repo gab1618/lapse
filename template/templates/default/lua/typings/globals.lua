@@ -1,0 +1,2 @@
+---@type Hooks
+Hooks = {}

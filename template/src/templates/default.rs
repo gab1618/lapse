@@ -26,13 +26,26 @@ impl Default for LapsePreset {
         include_str!("../../templates/default/gitignore").to_string(),
       ),
       File(
-        ".luarc.json".to_string(),
-        include_str!("../../templates/default/.luarc.json").to_string(),
+        "scripts/.luarc.json".to_string(),
+        include_str!("../../templates/default/scripts/.luarc.json").to_string(),
       ),
       Dir("lua".to_string()),
       File(
         "lua/init.lua".to_string(),
         include_str!("../../templates/default/lua/init.lua").to_string(),
+      ),
+      File(
+        "lua/.luarc.json".to_string(),
+        include_str!("../../templates/default/lua/.luarc.json").to_string(),
+      ),
+      Dir("lua/typings".to_string()),
+      File(
+        "lua/typings/globals.lua".to_string(),
+        include_str!("../../templates/default/lua/typings/globals.lua").to_string(),
+      ),
+      File(
+        "lua/typings/hooks.lua".to_string(),
+        include_str!("../../templates/default/lua/typings/hooks.lua").to_string(),
       ),
       Dir(".lapse/typings".to_string()),
       File(
