@@ -48,7 +48,7 @@ impl Runner {
     Ok(runner)
   }
 
-  pub(crate) async fn load_initialization_module(&mut self) -> crate::Result<()> {
+  pub(crate) async fn load_initialization_module(&self) -> crate::Result<()> {
     let globals = self.runtime.globals();
     globals.set("Hooks", HooksApi::new(self.hooks.clone()))?;
     let init_file_content =
