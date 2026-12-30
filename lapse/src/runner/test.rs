@@ -8,8 +8,8 @@ use crate::{
   test::TempLapse,
 };
 
-#[test]
-fn test_get_eval_ctx_loads_current_env_variables() {
+#[tokio::test]
+async fn test_get_eval_ctx_loads_current_env_variables() {
   let lapse = TempLapse::new();
 
   let mut env = Env::default();
@@ -21,16 +21,16 @@ fn test_get_eval_ctx_loads_current_env_variables() {
   lapse.set_env(&env, "prod").unwrap();
   lapse.switch_env("prod").unwrap();
 
-  let ctx = Runner::from_space(&lapse, Lua::new(), Default::default()).unwrap();
+  let ctx = lapse.load_runner().await.unwrap();
 
   assert_eq!(ctx.eval("${Env.name} is ${Env.age}").unwrap(), "Jane is 30");
 }
 
-#[test]
-fn test_get_eval_ctx_defaults_to_empty_without_current_env() {
+#[tokio::test]
+async fn test_get_eval_ctx_defaults_to_empty_without_current_env() {
   let lapse = TempLapse::new();
 
-  let ctx = Runner::from_space(&lapse, Lua::new(), Default::default()).unwrap();
+  let ctx = lapse.load_runner().await.unwrap();
 
   assert_eq!(ctx.eval("${Env.missing}").unwrap(), "null");
 }
