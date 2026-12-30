@@ -35,7 +35,7 @@ impl Runner {
 
     let hooks = Rc::new(RefCell::new(Default::default()));
 
-    let init_module_path = space.lua_path().join("init.lua");
+    let init_module_path = space.lua_path();
 
     let runner = Self {
       runtime,
@@ -51,8 +51,10 @@ impl Runner {
   pub(crate) async fn load_initialization_module(&mut self) -> crate::Result<()> {
     let globals = self.runtime.globals();
     globals.set("Hooks", HooksApi::new(self.hooks.clone()))?;
-    let init_file_content = fs::read_to_string(&self.init_module_path).unwrap_or_default();
+    let init_file_content =
+      fs::read_to_string(&self.init_module_path.join("init.lua")).unwrap_or_default();
     let init_module = self.runtime.load(init_file_content);
+
     init_module.exec_async().await?;
 
     // Hooks API is only meant to be available at initialization time

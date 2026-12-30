@@ -28,7 +28,7 @@ impl UserData for LapseLuaApi {
 
       let runner = Runner::new(
         lua.clone(),
-        this.lapse.lua_path().join("init.lua"),
+        this.lapse.lua_path(),
         this.config.default_scheme.to_string(),
       );
 
@@ -44,7 +44,7 @@ impl UserData for LapseLuaApi {
     methods.add_async_method("execute", |lua, this, section: Section| async move {
       let runner = Runner::new(
         lua.clone(),
-        this.lapse.lua_path().join("init.lua"),
+        this.lapse.lua_path(),
         this.config.default_scheme.to_string(),
       );
 
