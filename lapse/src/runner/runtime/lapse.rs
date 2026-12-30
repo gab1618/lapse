@@ -50,5 +50,14 @@ impl UserData for LapseLuaApi {
         Ok(result)
       },
     );
+    methods.add_async_method("execute_document", |_lua, this, name: String| async move {
+      let result = this
+        .lapse
+        .execute_document(&name)
+        .await
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute document: {err}")))?;
+
+      Ok(result)
+    });
   }
 }
