@@ -40,10 +40,6 @@ impl Default for LapsePreset {
       ),
       Dir("lua/typings".to_string()),
       File(
-        "lua/typings/globals.lua".to_string(),
-        include_str!("../../templates/default/lua/typings/globals.lua").to_string(),
-      ),
-      File(
         "lua/typings/hooks.lua".to_string(),
         include_str!("../../templates/default/lua/typings/hooks.lua").to_string(),
       ),
