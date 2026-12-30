@@ -5,7 +5,6 @@ pub mod init;
 pub mod runtime;
 pub mod script;
 pub mod section;
-mod url;
 pub mod value;
 
 #[cfg(test)]

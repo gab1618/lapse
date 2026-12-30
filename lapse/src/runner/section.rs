@@ -3,15 +3,13 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use reqwest::Client;
 
 use crate::{
-  runner::{
-    ExecutionResult, Runner, ctx::RuntimeExecutionCtx, error::RunnerError, url::ensure_url_scheme,
-  },
+  runner::{ExecutionResult, Runner, ctx::RuntimeExecutionCtx, error::RunnerError},
   section::{
     Section,
     headers::{SectionRequestHeader, SectionRequestHeaders},
     http::HttpRequest,
     multipart::{MultipartRequest, MultipartRequestValue},
-    parsing::parse_document,
+    parsing::{parse_document, url::ensure_url_scheme},
   },
 };
 
