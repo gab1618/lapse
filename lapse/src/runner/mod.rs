@@ -1,6 +1,7 @@
 mod ctx;
 pub mod error;
 pub mod eval;
+pub mod init;
 pub mod runtime;
 pub mod script;
 pub mod section;
@@ -12,7 +13,7 @@ mod test;
 
 use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Value};
 
-use std::{cell::RefCell, fmt::Display, path::PathBuf, rc::Rc};
+use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 use crate::{
   runner::{ctx::RuntimeExecutionCtx, runtime::hooks::Hooks},
@@ -24,7 +25,6 @@ pub struct Runner {
   hooks: Rc<RefCell<Hooks>>,
   ctx: Option<RuntimeExecutionCtx>,
   default_scheme: String,
-  init_module_path: PathBuf,
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -90,12 +90,11 @@ impl Display for ExecutionResult {
 }
 
 impl Runner {
-  pub fn new(runtime: Lua, init_module_path: PathBuf, default_scheme: String) -> Self {
+  pub fn new(runtime: Lua, default_scheme: String) -> Self {
     Self {
       runtime,
       default_scheme,
       ctx: Default::default(),
-      init_module_path,
       hooks: Default::default(),
     }
   }

@@ -1,66 +1,30 @@
-use std::{cell::RefCell, fs, rc::Rc};
+use std::{cell::RefCell, rc::Rc};
 
 use crate::{
   Lapse,
-  runner::{Runner, ctx::RuntimeExecutionCtx, runtime::hooks::HooksApi},
+  runner::{Runner, ctx::RuntimeExecutionCtx, runtime::hooks::Hooks},
 };
-use mlua::{Lua, LuaOptions, StdLib};
-
-use json::LapseJsonApi;
-use lapse::LapseLuaApi;
+use mlua::Lua;
 
 pub mod hooks;
-mod json;
-mod lapse;
+pub mod json;
+pub mod lapse;
 
 impl Runner {
-  pub fn from_space(space: &Lapse) -> crate::Result<Self> {
-    let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
-
+  pub fn from_space(space: &Lapse, runtime: Lua, hooks: Rc<RefCell<Hooks>>) -> crate::Result<Self> {
     let curr_env_name = &space.current_env().unwrap_or_default();
-    let mut env = space.get_env(curr_env_name)?;
-
-    let globals = runtime.globals();
-    globals.set("Env", env.variables)?;
-    globals.set("Secret", env.secrets)?;
+    let env = space.get_env(curr_env_name)?;
 
     let default_scheme = env.config.default_scheme.to_string();
-
-    // Config is useless, now that we took the default scheme
-    let config = std::mem::take(&mut env.config);
-
-    let lapse_api = LapseLuaApi::new(space.clone(), config);
-    globals.set("Lapse", lapse_api)?;
-    globals.set("Json", LapseJsonApi)?;
-
-    let hooks = Rc::new(RefCell::new(Default::default()));
-
-    let init_module_path = space.lua_path();
 
     let runner = Self {
       runtime,
       ctx: Default::default(),
-      init_module_path,
       hooks,
       default_scheme,
     };
 
     Ok(runner)
-  }
-
-  pub(crate) async fn load_initialization_module(&self) -> crate::Result<()> {
-    let globals = self.runtime.globals();
-    globals.set("Hooks", HooksApi::new(self.hooks.clone()))?;
-    let init_file_content =
-      fs::read_to_string(&self.init_module_path.join("init.lua")).unwrap_or_default();
-    let init_module = self.runtime.load(init_file_content);
-
-    init_module.exec_async().await?;
-
-    // Hooks API is only meant to be available at initialization time
-    globals.remove("Hooks")?;
-
-    Ok(())
   }
 
   pub async fn run(&self, content: &str) -> crate::Result<()> {

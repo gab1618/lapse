@@ -83,7 +83,6 @@ impl Runner {
   }
 
   pub async fn execute_section(&self, section: Section) -> crate::Result<ExecutionResult> {
-    self.load_initialization_module().await?;
     match section {
       Section::Http(http_request) => self.execute_http_request(http_request).await,
       Section::Multipart(multipart_request) => {

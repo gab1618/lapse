@@ -26,11 +26,7 @@ impl UserData for LapseLuaApi {
         .read_document(&name)
         .map_err(|_| mlua::Error::RuntimeError(format!("Could not find request {}", name)))?;
 
-      let runner = Runner::new(
-        lua.clone(),
-        this.lapse.lua_path(),
-        this.config.default_scheme.to_string(),
-      );
+      let runner = Runner::new(lua.clone(), this.config.default_scheme.to_string());
 
       let evaluated_doc = runner
         .eval(&raw_doc)
@@ -42,11 +38,7 @@ impl UserData for LapseLuaApi {
       Ok(sections)
     });
     methods.add_async_method("execute", |lua, this, section: Section| async move {
-      let runner = Runner::new(
-        lua.clone(),
-        this.lapse.lua_path(),
-        this.config.default_scheme.to_string(),
-      );
+      let runner = Runner::new(lua.clone(), this.config.default_scheme.to_string());
 
       let result = runner
         .execute_section(section)

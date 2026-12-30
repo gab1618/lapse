@@ -5,17 +5,18 @@ pub mod multipart;
 pub mod parsing;
 
 use std::{
+  cell::RefCell,
   fs::OpenOptions,
   io::{BufRead as _, BufReader},
+  rc::Rc,
 };
 
-use mlua::{FromLua, IntoLua, Value};
+use mlua::{FromLua, IntoLua, Lua, LuaOptions, StdLib, Value};
 
 use crate::{
   Lapse,
   log::ResponseLog,
-  runner::error::RunnerError,
-  runner::{ExecutionResult, Runner},
+  runner::{ExecutionResult, Runner, error::RunnerError, init::InitModuleLoader},
 };
 
 use http::HttpRequest;
@@ -154,9 +155,20 @@ impl Lapse {
 
     Ok(log)
   }
+
+  pub async fn load_runner(&self) -> crate::Result<Runner> {
+    let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
+    let hooks = Rc::new(RefCell::new(Default::default()));
+
+    let init_mod = InitModuleLoader::new(self.clone(), runtime.clone(), hooks.clone());
+    init_mod.load_init_module().await?;
+    let runner = Runner::from_space(self, runtime, hooks)?;
+
+    Ok(runner)
+  }
   pub async fn execute_document(&self, name: &str) -> crate::Result<ResponseLog> {
     let req = self.read_document(name)?;
-    let mut runner = Runner::from_space(self)?;
+    let mut runner = self.load_runner().await?;
 
     let response = runner.execute(&req).await?;
 
