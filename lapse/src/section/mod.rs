@@ -16,7 +16,7 @@ use mlua::{FromLua, IntoLua, Lua, LuaOptions, StdLib, Value};
 use crate::{
   Lapse,
   log::ResponseLog,
-  runner::{ExecutionResult, Runner, error::RunnerError, init::InitModuleLoader},
+  runner::{ExecutionResult, Runner, error::RunnerError},
 };
 
 use http::HttpRequest;
@@ -160,9 +160,7 @@ impl Lapse {
     let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
     let hooks = Rc::new(RefCell::new(Default::default()));
 
-    let init_mod = InitModuleLoader::new(self.clone(), runtime.clone(), hooks.clone());
-    init_mod.load_init_module().await?;
-    let runner = Runner::from_space(self, runtime, hooks)?;
+    let runner = Runner::load(self, runtime, hooks).await?;
 
     Ok(runner)
   }

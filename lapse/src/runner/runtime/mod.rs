@@ -1,8 +1,16 @@
-use std::{cell::RefCell, rc::Rc};
+use std::{cell::RefCell, fs, rc::Rc};
 
 use crate::{
   Lapse,
-  runner::{Runner, ctx::RuntimeExecutionCtx, runtime::hooks::Hooks},
+  runner::{
+    Runner,
+    ctx::RuntimeExecutionCtx,
+    runtime::{
+      hooks::{Hooks, HooksApi},
+      json::LapseJsonApi,
+      lapse::LapseLuaApi,
+    },
+  },
 };
 use mlua::Lua;
 
@@ -11,9 +19,29 @@ pub mod json;
 pub mod lapse;
 
 impl Runner {
-  pub fn from_space(space: &Lapse, runtime: Lua, hooks: Rc<RefCell<Hooks>>) -> crate::Result<Self> {
+  pub async fn load(space: &Lapse, runtime: Lua, hooks: Rc<RefCell<Hooks>>) -> crate::Result<Self> {
+    let globals = runtime.globals();
+    globals.set("Hooks", HooksApi::new(hooks.clone()))?;
+
+    let init_module_file_path = space.lua_path().join("init.lua");
+    let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
+
     let curr_env_name = &space.current_env().unwrap_or_default();
-    let env = space.get_env(curr_env_name)?;
+    let mut env = space.get_env(curr_env_name)?;
+
+    globals.set("Env", env.variables)?;
+    globals.set("Secret", env.secrets)?;
+
+    let config = std::mem::take(&mut env.config);
+
+    globals.set("Lapse", LapseLuaApi::new(space.clone(), config))?;
+    globals.set("Json", LapseJsonApi)?;
+
+    let module = runtime.load(init_module_content);
+
+    module.exec_async().await?;
+
+    globals.remove("Hooks")?;
 
     let default_scheme = env.config.default_scheme.to_string();
 

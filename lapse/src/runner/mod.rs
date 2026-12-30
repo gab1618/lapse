@@ -1,7 +1,6 @@
 mod ctx;
 pub mod error;
 pub mod eval;
-pub mod init;
 pub mod runtime;
 pub mod script;
 pub mod section;
