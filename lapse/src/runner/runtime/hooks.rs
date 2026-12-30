@@ -5,7 +5,9 @@ use std::{
   rc::Rc,
 };
 
-use mlua::{Error::RuntimeError, FromLua, Function, IntoLua, UserData, Value};
+use mlua::{Error::RuntimeError, FromLua, Function, IntoLua, Lua, UserData, Value};
+
+use crate::runner::{Runner, ctx::RuntimeExecutionCtx};
 
 /// The events follow this order:
 /// evaluation -> parsing -> execution
@@ -133,5 +135,24 @@ impl Hooks {
 impl HooksApi {
   pub fn new(hooks: Rc<RefCell<Hooks>>) -> Self {
     Self { hooks }
+  }
+}
+
+impl Runner {
+  pub fn add_hook<F>(&self, event: Event, handler: F) -> crate::Result<()>
+  where
+    F: Fn(&Lua, RuntimeExecutionCtx) -> mlua::prelude::LuaResult<RuntimeExecutionCtx> + 'static,
+  {
+    let mut hooks = self.hooks.borrow_mut();
+
+    let lua_handler = self.runtime.create_function(handler)?;
+
+    let input = AddHookInput {
+      event,
+      handler: lua_handler,
+    };
+    hooks.add(input);
+
+    Ok(())
   }
 }
