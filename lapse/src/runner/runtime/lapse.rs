@@ -37,15 +37,18 @@ impl UserData for LapseLuaApi {
 
       Ok(sections)
     });
-    methods.add_async_method("execute", |lua, this, section: Section| async move {
-      let runner = Runner::new(lua.clone(), this.config.default_scheme.to_string());
+    methods.add_async_method(
+      "execute_section",
+      |lua, this, section: Section| async move {
+        let runner = Runner::new(lua.clone(), this.config.default_scheme.to_string());
 
-      let result = runner
-        .execute_section(section)
-        .await
-        .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute section: {err}")))?;
+        let result = runner
+          .execute_section(section)
+          .await
+          .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute section: {err}")))?;
 
-      Ok(result)
-    });
+        Ok(result)
+      },
+    );
   }
 }

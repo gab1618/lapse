@@ -77,4 +77,4 @@ function Lapse:get_document(name) end
 
 ---@param section Lapse.Section
 ---@return ExecutionResult
-function Lapse:execute(section) end
+function Lapse:execute_section(section) end

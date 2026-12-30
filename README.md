@@ -261,7 +261,7 @@ Here is an example of a simple script that loads a document and execute its firs
 
 ```lua
 local doc = Lapse:get_document("httpbin/get")
-local result = Lapse:execute(doc[0])
+local result = Lapse:execute_section(doc[0])
 print(result.status)
 print(result.text)
 print(result.duration)
