@@ -37,7 +37,7 @@ pub async fn execute(request: Option<String>, body_only: bool, dry_run: bool) ->
   let response = lapse.execute_document(&selected_document).await?;
 
   if body_only {
-    print!("{}", response.result.text);
+    print!("{}", response.text);
     return Ok(());
   }
 

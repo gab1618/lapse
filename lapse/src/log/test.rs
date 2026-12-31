@@ -1,27 +1,21 @@
-use crate::{log::ResponseLog, runner::ExecutionResult, test::TempLapse};
+use crate::{runner::ExecutionResult, test::TempLapse};
 
 #[test]
 fn test_retrieve_log() {
   let lapse = TempLapse::new();
 
-  let first_entry = ResponseLog {
-    request: "testing".to_string(),
-    result: ExecutionResult {
-      status: 200,
-      text: "{}".to_string(),
-      timestamp: 1,
-      ..Default::default()
-    },
+  let first_entry = ExecutionResult {
+    status: 200,
+    text: "{}".to_string(),
+    timestamp: 1,
+    ..Default::default()
   };
 
-  let last_entry = ResponseLog {
-    request: "testing".to_string(),
-    result: ExecutionResult {
-      status: 201,
-      text: "second".to_string(),
-      timestamp: 2,
-      ..Default::default()
-    },
+  let last_entry = ExecutionResult {
+    status: 201,
+    text: "second".to_string(),
+    timestamp: 2,
+    ..Default::default()
   };
 
   lapse.save_log(&first_entry).unwrap();

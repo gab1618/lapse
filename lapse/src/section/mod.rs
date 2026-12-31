@@ -15,7 +15,6 @@ use mlua::{FromLua, IntoLua, Lua, LuaOptions, StdLib, Value};
 
 use crate::{
   Lapse,
-  log::ResponseLog,
   runner::{ExecutionResult, Runner, error::RunnerError},
 };
 
@@ -145,17 +144,6 @@ impl Lapse {
     Ok(full_content)
   }
 
-  fn save_runner_log(&self, log: ExecutionResult, name: String) -> crate::Result<ResponseLog> {
-    let log = ResponseLog {
-      request: name,
-      result: log,
-    };
-
-    self.save_log(&log)?;
-
-    Ok(log)
-  }
-
   pub async fn load_runner(&self) -> crate::Result<Runner> {
     let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
     let hooks = Rc::new(RefCell::new(Default::default()));
@@ -165,14 +153,14 @@ impl Lapse {
     Ok(runner)
   }
   /// Executes a document with the given name
-  pub async fn execute_document(&self, name: &str) -> crate::Result<ResponseLog> {
+  pub async fn execute_document(&self, name: &str) -> crate::Result<ExecutionResult> {
     let req = self.read_document(name)?;
     let mut runner = self.load_runner().await?;
 
     let response = runner.execute(&req).await?;
 
-    let log = self.save_runner_log(response, name.to_string())?;
+    self.save_log(&response)?;
 
-    Ok(log)
+    Ok(response)
   }
 }

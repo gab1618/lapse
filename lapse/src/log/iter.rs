@@ -3,7 +3,7 @@ use std::{
   fs::{self, DirEntry},
 };
 
-use crate::{Lapse, log::ResponseLog};
+use crate::{Lapse, runner::ExecutionResult};
 
 #[derive(Clone)]
 pub struct RawResponseLogsIter {
@@ -26,11 +26,11 @@ impl ResponseLogsIter {
 }
 
 impl Iterator for ResponseLogsIter {
-  type Item = ResponseLog;
+  type Item = ExecutionResult;
 
   fn next(&mut self) -> Option<Self::Item> {
     let raw = self.src.next()?;
-    let parsed: ResponseLog = serde_json::from_str(&raw).ok()?;
+    let parsed: ExecutionResult = serde_json::from_str(&raw).ok()?;
 
     Some(parsed)
   }
