@@ -20,19 +20,25 @@ impl LapseLuaApi {
 
 impl UserData for LapseLuaApi {
   fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
-    methods.add_method("get_document", |lua, this, name: String| {
+    methods.add_method("get_document", |_lua, this, name: String| {
       let raw_doc = this
         .lapse
         .read_document(&name)
         .map_err(|_| mlua::Error::RuntimeError(format!("Could not find request {}", name)))?;
 
+      Ok(raw_doc)
+    });
+    methods.add_method("eval_document", |lua, this, doc: String| {
       let runner = Runner::new(lua.clone(), this.config.default_scheme.to_string());
 
       let evaluated_doc = runner
-        .eval(&raw_doc)
+        .eval(&doc)
         .map_err(|err| mlua::Error::RuntimeError(format!("Could not evaluate document: {err}")))?;
 
-      let sections = parse_document(&evaluated_doc)
+      Ok(evaluated_doc)
+    });
+    methods.add_method("parse_document", |_lua, _this, doc: String| {
+      let sections = parse_document(&doc)
         .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse document: {err}")))?;
 
       Ok(sections)
