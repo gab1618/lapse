@@ -28,10 +28,10 @@ use crate::{
 
 #[derive(Clone)]
 pub struct Runner {
-  runtime: Lua,
-  hooks: Rc<RefCell<Hooks>>,
-  ctx: Option<RuntimeExecutionCtx>,
-  default_scheme: String, // TODO: use it again
+  pub runtime: Lua,
+  pub hooks: Rc<RefCell<Hooks>>,
+  pub ctx: Option<RuntimeExecutionCtx>,
+  pub default_scheme: String, // TODO: use it again
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -104,48 +104,6 @@ impl Runner {
       ctx: Default::default(),
       hooks: Default::default(),
     }
-  }
-
-  pub async fn load(space: &Lapse, runtime: Lua, hooks: Rc<RefCell<Hooks>>) -> crate::Result<Self> {
-    let globals = runtime.globals();
-    globals.set("Hooks", HooksApi::new(hooks.clone()))?;
-
-    let init_module_file_path = space.lua_path().join("init.lua");
-    let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
-
-    let curr_env_name = &space.current_env().unwrap_or_default();
-    let mut env = space.get_env(curr_env_name)?;
-
-    globals.set("Env", env.variables)?;
-    globals.set("Secret", env.secrets)?;
-
-    let config = std::mem::take(&mut env.config);
-
-    globals.set("Json", LapseJsonApi)?;
-
-    let module = runtime.load(init_module_content);
-
-    module.exec_async().await?;
-
-    globals.remove("Hooks")?;
-
-    let default_scheme = env.config.default_scheme.to_string();
-
-    let runner = Self {
-      runtime,
-      ctx: Default::default(),
-      hooks,
-      default_scheme,
-    };
-
-    let shared_runner = Rc::new(RefCell::new(runner.clone()));
-
-    globals.set(
-      "Lapse",
-      LapseLuaApi::new(space.clone(), config, shared_runner),
-    )?;
-
-    Ok(runner)
   }
 
   pub async fn run(&self, content: &str) -> crate::Result<()> {

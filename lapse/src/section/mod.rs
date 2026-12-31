@@ -6,7 +6,7 @@ pub mod parsing;
 
 use std::{
   cell::RefCell,
-  fs::OpenOptions,
+  fs::{self, OpenOptions},
   io::{BufRead as _, BufReader},
   rc::Rc,
 };
@@ -15,7 +15,11 @@ use mlua::{FromLua, IntoLua, Lua, LuaOptions, StdLib, Value};
 
 use crate::{
   Lapse,
-  runner::{ExecutionResult, Runner, error::RunnerError},
+  runner::{
+    ExecutionResult, Runner,
+    error::RunnerError,
+    runtime::{hooks::HooksApi, json::LapseJsonApi, lapse::LapseLuaApi},
+  },
 };
 
 use http::HttpRequest;
@@ -148,7 +152,43 @@ impl Lapse {
     let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
     let hooks = Rc::new(RefCell::new(Default::default()));
 
-    let runner = Runner::load(self, runtime, hooks).await?;
+    let globals = runtime.globals();
+    globals.set("Hooks", HooksApi::new(hooks.clone()))?;
+
+    let init_module_file_path = self.lua_path().join("init.lua");
+    let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
+
+    let curr_env_name = &self.current_env().unwrap_or_default();
+    let mut env = self.get_env(curr_env_name)?;
+
+    globals.set("Env", env.variables)?;
+    globals.set("Secret", env.secrets)?;
+
+    let config = std::mem::take(&mut env.config);
+
+    globals.set("Json", LapseJsonApi)?;
+
+    let module = runtime.load(init_module_content);
+
+    module.exec_async().await?;
+
+    globals.remove("Hooks")?;
+
+    let default_scheme = env.config.default_scheme.to_string();
+
+    let runner = Runner {
+      runtime,
+      ctx: Default::default(),
+      hooks,
+      default_scheme,
+    };
+
+    let shared_runner = Rc::new(RefCell::new(runner.clone()));
+
+    globals.set(
+      "Lapse",
+      LapseLuaApi::new(self.clone(), config, shared_runner),
+    )?;
 
     Ok(runner)
   }
