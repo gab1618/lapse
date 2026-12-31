@@ -22,7 +22,7 @@ pub struct Runner {
   runtime: Lua,
   hooks: Rc<RefCell<Hooks>>,
   ctx: Option<RuntimeExecutionCtx>,
-  default_scheme: String,
+  default_scheme: String, // TODO: use it again
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]

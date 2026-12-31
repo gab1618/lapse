@@ -1,10 +1,20 @@
-use std::str::FromStr as _;
+use std::{
+  str::FromStr as _,
+  time::{SystemTime, UNIX_EPOCH},
+};
 
 use http::{HeaderMap, HeaderName, HeaderValue, Method};
 use mlua::{FromLua, IntoLua, Value};
-use reqwest::{Body, Request, Url};
+use reqwest::{Body, Client, Request, Url};
 
-use crate::section::{error::SectionError, headers::SectionRequestHeaders};
+use crate::{
+  runner::{ExecutionResult, error::RunnerError},
+  section::{
+    Section,
+    error::SectionError,
+    headers::{SectionRequestHeader, SectionRequestHeaders},
+  },
+};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -90,5 +100,61 @@ impl HttpRequest {
 
     body.replace(parsed_body);
     Ok(req)
+  }
+
+  pub async fn execute(&self) -> crate::Result<ExecutionResult> {
+    let start_time = SystemTime::now();
+    let start_timestamp = start_time
+      .duration_since(UNIX_EPOCH)
+      .expect("Time should go forward")
+      .as_nanos();
+    let client = Client::builder()
+      .cookie_store(true)
+      .build()
+      .map_err(RunnerError::CreateClient)?;
+
+    // Ensure scheme
+    let parsed_request: reqwest::Request = self.to_reqwest()?;
+
+    let response = client
+      .execute(parsed_request)
+      .await
+      .map_err(RunnerError::ExecuteRequest)?;
+
+    let log_headers = response
+      .headers()
+      .iter()
+      .map(|(name, value)| {
+        let str_value = value
+          .to_str()
+          .map_err(RunnerError::HeaderToStr)?
+          .to_string();
+
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
+      })
+      .collect::<crate::Result<Vec<_>>>()?;
+
+    let status_code = response.status().as_u16();
+    let response_body = response
+      .text()
+      .await
+      .map_err(RunnerError::GetResponseBody)?;
+
+    let response = ExecutionResult {
+      text: response_body,
+      status: status_code,
+      headers: SectionRequestHeaders(log_headers),
+      timestamp: start_timestamp,
+      section: Section::Http(self.clone()), // TODO: check how to avoid this clone
+      duration: start_time
+        .elapsed()
+        .expect("Time should go forward")
+        .as_nanos(),
+    };
+
+    Ok(response)
   }
 }
