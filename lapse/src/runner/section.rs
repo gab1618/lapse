@@ -1,6 +1,6 @@
 use crate::{
   runner::{ExecutionResult, Runner, ctx::RuntimeExecutionCtx, error::RunnerError},
-  section::{Section, parsing::parse_document},
+  section::parsing::parse_document,
 };
 
 impl Runner {
@@ -59,7 +59,7 @@ impl Runner {
           .await?;
       }
       RuntimeExecutionCtx::PreExecution(section) => {
-        let result = self.execute_section(section).await?;
+        let result = section.execute().await?;
         self
           .execute_hooks(RuntimeExecutionCtx::PostExecution(result))
           .await?;
@@ -68,13 +68,5 @@ impl Runner {
     }
 
     Ok(())
-  }
-
-  pub async fn execute_section(&self, section: Section) -> crate::Result<ExecutionResult> {
-    match section {
-      Section::Http(http_request) => http_request.execute().await,
-      Section::Multipart(multipart_request) => multipart_request.execute().await,
-      Section::Empty | Section::Doc(_) => Err(RunnerError::UnexecutableSection.into()),
-    }
   }
 }

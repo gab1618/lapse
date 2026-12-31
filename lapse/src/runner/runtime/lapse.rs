@@ -52,11 +52,9 @@ impl UserData for LapseLuaApi {
     });
     methods.add_async_method(
       "execute_section",
-      |_lua, this, section: Section| async move {
-        let runner = this.runner.borrow_mut();
-
-        let result = runner
-          .execute_section(section)
+      |_lua, _this, section: Section| async move {
+        let result = section
+          .execute()
           .await
           .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute section: {err}")))?;
 

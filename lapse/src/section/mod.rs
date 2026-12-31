@@ -121,6 +121,13 @@ impl Section {
   pub fn is_executable(&self) -> bool {
     matches!(self, Section::Http(_) | Section::Multipart(_))
   }
+  pub async fn execute(&self) -> crate::Result<ExecutionResult> {
+    match self {
+      Section::Http(http_request) => http_request.execute().await,
+      Section::Multipart(multipart_request) => multipart_request.execute().await,
+      Section::Empty | Section::Doc(_) => Err(RunnerError::UnexecutableSection.into()),
+    }
+  }
 }
 
 impl Lapse {
