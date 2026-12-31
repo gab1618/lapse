@@ -26,6 +26,7 @@ use crate::{
   section::{Section, headers::SectionRequestHeaders},
 };
 
+#[derive(Clone)]
 pub struct Runner {
   runtime: Lua,
   hooks: Rc<RefCell<Hooks>>,
@@ -120,7 +121,6 @@ impl Runner {
 
     let config = std::mem::take(&mut env.config);
 
-    globals.set("Lapse", LapseLuaApi::new(space.clone(), config))?;
     globals.set("Json", LapseJsonApi)?;
 
     let module = runtime.load(init_module_content);
@@ -137,6 +137,13 @@ impl Runner {
       hooks,
       default_scheme,
     };
+
+    let shared_runner = Rc::new(RefCell::new(runner.clone()));
+
+    globals.set(
+      "Lapse",
+      LapseLuaApi::new(space.clone(), config, shared_runner),
+    )?;
 
     Ok(runner)
   }

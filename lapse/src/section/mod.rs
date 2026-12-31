@@ -153,9 +153,12 @@ impl Lapse {
     Ok(runner)
   }
   /// Executes a document with the given name
-  pub async fn execute_document(&self, name: &str) -> crate::Result<ExecutionResult> {
+  pub async fn execute_document(
+    &self,
+    name: &str,
+    runner: &mut Runner,
+  ) -> crate::Result<ExecutionResult> {
     let req = self.read_document(name)?;
-    let mut runner = self.load_runner().await?;
 
     let response = runner.execute(&req).await?;
 
