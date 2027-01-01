@@ -189,11 +189,10 @@ impl Lapse {
       default_scheme,
     };
 
-    let shared_runner = Rc::new(RefCell::new(runner.clone()));
-
+    // Runner basically just holds smart pointers, so it is fine to clone it
     globals.set(
       "Lapse",
-      LapseLuaApi::new(self.clone(), config, shared_runner),
+      LapseLuaApi::new(self.clone(), config, runner.clone()),
     )?;
 
     Ok(runner)
