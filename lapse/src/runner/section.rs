@@ -5,6 +5,6 @@ use crate::runner::{
 
 impl Runner {
   pub fn init_runtime(&self, payload: RuntimeCtxPayload) -> RuntimeCtx {
-    RuntimeCtx::new(payload, self.hooks.clone(), self.clone())
+    RuntimeCtx::new(payload, self.clone())
   }
 }

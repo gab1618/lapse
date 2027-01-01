@@ -1,13 +1,7 @@
-use std::{cell::RefCell, rc::Rc};
-
 use mlua::{Error::RuntimeError, FromLua, IntoLua, Value};
 
 use crate::{
-  runner::{
-    ExecutionResult, Runner,
-    error::RunnerError,
-    runtime::hooks::{Event, Hooks},
-  },
+  runner::{ExecutionResult, Runner, error::RunnerError, runtime::hooks::Event},
   section::{Section, parsing::parse_document},
 };
 
@@ -15,7 +9,6 @@ use crate::{
 /// machine so that it can let Lua hooks interact and modify the main flow on each step
 pub struct RuntimeCtx {
   payload: RuntimeCtxPayload,
-  hooks: Rc<RefCell<Hooks>>,
   runner: Runner,
 }
 
@@ -28,29 +21,11 @@ pub enum RuntimeCtxPayload {
 }
 
 impl RuntimeCtx {
-  pub fn new(payload: RuntimeCtxPayload, hooks: Rc<RefCell<Hooks>>, runner: Runner) -> Self {
-    Self {
-      payload,
-      hooks,
-      runner,
-    }
-  }
-  async fn execute_hooks(&mut self, mut ctx: RuntimeCtxPayload) -> crate::Result<()> {
-    let hooks = self.hooks.borrow();
-    let found_hooks = hooks.get(&ctx.as_event());
-    if let Some(hooks) = found_hooks {
-      for hook in hooks {
-        ctx = hook.call(ctx)?;
-      }
-    }
-    drop(hooks);
-
-    self.payload = ctx;
-
-    Ok(())
+  pub fn new(payload: RuntimeCtxPayload, runner: Runner) -> Self {
+    Self { payload, runner }
   }
   pub async fn execute(&mut self) -> crate::Result<ExecutionResult> {
-    self.execute_hooks(self.payload.clone()).await?;
+    self.payload = self.runner.execute_hooks(self.payload.clone()).await?;
 
     loop {
       match &self.payload {
@@ -68,7 +43,8 @@ impl RuntimeCtx {
     match &self.payload {
       RuntimeCtxPayload::PreEvaluation(content) => {
         let resolved = self.runner.eval(content)?;
-        self
+        self.payload = self
+          .runner
           .execute_hooks(RuntimeCtxPayload::PreParsing(resolved))
           .await?;
       }
@@ -80,13 +56,15 @@ impl RuntimeCtx {
           .find(|section| section.is_executable())
           .ok_or(RunnerError::NoExecutableSection)?;
 
-        self
+        self.payload = self
+          .runner
           .execute_hooks(RuntimeCtxPayload::PreExecution(executable_section))
           .await?;
       }
       RuntimeCtxPayload::PreExecution(section) => {
         let result = section.execute().await?;
-        self
+        self.payload = self
+          .runner
           .execute_hooks(RuntimeCtxPayload::PostExecution(result))
           .await?;
       }
