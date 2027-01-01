@@ -97,7 +97,6 @@ impl Runner {
         ctx = hook.call(ctx)?;
       }
     }
-    drop(hooks);
 
     Ok(ctx)
   }
