@@ -13,7 +13,7 @@ pub async fn execute(request: Option<String>, body_only: bool, dry_run: bool) ->
 
   let selected_document = select_tree_entry(&tree, request, Default::default())?;
 
-  let mut runner = lapse.load_runner().await?;
+  let runner = lapse.load_runner().await?;
   let raw_section = lapse.read_document(&selected_document)?;
 
   if dry_run {
@@ -34,9 +34,7 @@ pub async fn execute(request: Option<String>, body_only: bool, dry_run: bool) ->
     return Ok(());
   }
 
-  let response = lapse
-    .execute_document(&selected_document, &mut runner)
-    .await?;
+  let response = lapse.execute_document(&selected_document, &runner).await?;
 
   if body_only {
     print!("{}", response.text);

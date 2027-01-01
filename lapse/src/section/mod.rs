@@ -17,6 +17,7 @@ use crate::{
   Lapse,
   runner::{
     ExecutionResult, Runner,
+    ctx::RuntimeExecutionCtx,
     error::RunnerError,
     runtime::{hooks::HooksApi, json::LapseJsonApi, lapse::LapseLuaApi},
   },
@@ -116,7 +117,6 @@ impl FromLua for Section {
     }
   }
 }
-
 impl Section {
   pub fn is_executable(&self) -> bool {
     matches!(self, Section::Http(_) | Section::Multipart(_))
@@ -185,7 +185,6 @@ impl Lapse {
 
     let runner = Runner {
       runtime,
-      ctx: Default::default(),
       hooks,
       default_scheme,
     };
@@ -203,11 +202,12 @@ impl Lapse {
   pub async fn execute_document(
     &self,
     name: &str,
-    runner: &mut Runner,
+    runner: &Runner,
   ) -> crate::Result<ExecutionResult> {
     let req = self.read_document(name)?;
 
-    let response = runner.execute(&req).await?;
+    let mut runtime = runner.init_runtime(RuntimeExecutionCtx::PreEvaluation(req));
+    let response = runtime.execute().await?;
 
     self.save_log(&response)?;
 

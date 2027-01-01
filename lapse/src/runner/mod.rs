@@ -1,4 +1,4 @@
-mod ctx;
+pub mod ctx;
 pub mod error;
 pub mod eval;
 pub mod runtime;
@@ -14,15 +14,15 @@ use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Value};
 use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 use crate::{
-  runner::{ctx::RuntimeExecutionCtx, runtime::hooks::Hooks},
+  runner::runtime::hooks::Hooks,
   section::{Section, headers::SectionRequestHeaders},
 };
 
+/// Acts like a wrapper. Its main goal is to implement domain-specific logic around Lua runtime
 #[derive(Clone)]
 pub struct Runner {
   pub runtime: Lua,
   pub hooks: Rc<RefCell<Hooks>>,
-  pub ctx: Option<RuntimeExecutionCtx>,
   pub default_scheme: String, // TODO: use it again
 }
 
@@ -93,7 +93,6 @@ impl Runner {
     Self {
       runtime,
       default_scheme,
-      ctx: Default::default(),
       hooks: Default::default(),
     }
   }
@@ -103,11 +102,5 @@ impl Runner {
     loaded.exec_async().await?;
 
     Ok(())
-  }
-  pub(crate) fn get_execution_ctx(&self) -> Option<RuntimeExecutionCtx> {
-    self.ctx.clone()
-  }
-  pub(crate) fn set_execution_ctx(&mut self, ctx: RuntimeExecutionCtx) {
-    self.ctx = Some(ctx);
   }
 }
