@@ -160,10 +160,6 @@ impl Lapse {
     let hooks = Rc::new(RefCell::new(Default::default()));
 
     let globals = runtime.globals();
-    globals.set("Hooks", HooksApi::new(hooks.clone()))?;
-
-    let init_module_file_path = self.lua_path().join("init.lua");
-    let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
 
     let curr_env_name = &self.current_env().unwrap_or_default();
     let mut env = self.get_env(curr_env_name)?;
@@ -174,6 +170,10 @@ impl Lapse {
     let config = std::mem::take(&mut env.config);
 
     globals.set("Json", LapseJsonApi)?;
+    globals.set("Hooks", HooksApi::new(hooks.clone()))?;
+
+    let init_module_file_path = self.lua_path().join("init.lua");
+    let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
 
     let module = runtime.load(init_module_content);
 
