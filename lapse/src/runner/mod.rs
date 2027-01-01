@@ -89,10 +89,7 @@ impl Display for ExecutionResult {
 }
 
 impl Runner {
-  async fn execute_hooks(
-    &mut self,
-    mut ctx: RuntimeCtxPayload,
-  ) -> crate::Result<RuntimeCtxPayload> {
+  async fn execute_hooks(&self, mut ctx: RuntimeCtxPayload) -> crate::Result<RuntimeCtxPayload> {
     let hooks = self.hooks.borrow();
     let found_hooks = hooks.get(&ctx.as_event());
     if let Some(hooks) = found_hooks {

@@ -20,6 +20,39 @@ pub enum RuntimeCtxPayload {
   PostExecution(ExecutionResult),
 }
 
+impl TryInto<String> for RuntimeCtxPayload {
+  type Error = crate::Error;
+
+  fn try_into(self) -> Result<String, Self::Error> {
+    match self {
+      RuntimeCtxPayload::PreEvaluation(content) => Ok(content),
+      RuntimeCtxPayload::PreParsing(content) => Ok(content),
+      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+    }
+  }
+}
+impl TryInto<Section> for RuntimeCtxPayload {
+  type Error = crate::Error;
+
+  fn try_into(self) -> Result<Section, Self::Error> {
+    match self {
+      RuntimeCtxPayload::PreExecution(section) => Ok(section),
+      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+    }
+  }
+}
+
+impl TryInto<ExecutionResult> for RuntimeCtxPayload {
+  type Error = crate::Error;
+
+  fn try_into(self) -> Result<ExecutionResult, Self::Error> {
+    match self {
+      RuntimeCtxPayload::PostExecution(execution_result) => Ok(execution_result),
+      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+    }
+  }
+}
+
 impl RuntimeCtx {
   pub fn new(payload: RuntimeCtxPayload, runner: Runner) -> Self {
     Self { payload, runner }
