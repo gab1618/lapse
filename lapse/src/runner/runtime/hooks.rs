@@ -7,7 +7,7 @@ use std::{
 
 use mlua::{Error::RuntimeError, FromLua, Function, IntoLua, Lua, UserData, Value};
 
-use crate::runner::ctx::RuntimeExecutionCtx;
+use crate::runner::ctx::RuntimeCtxPayload;
 
 /// The events follow this order:
 /// evaluation -> parsing -> execution
@@ -132,7 +132,7 @@ impl Hooks {
   }
   pub fn add_fn<F>(&mut self, event: Event, handler: F, runtime: &Lua) -> crate::Result<()>
   where
-    F: Fn(&Lua, RuntimeExecutionCtx) -> mlua::prelude::LuaResult<RuntimeExecutionCtx> + 'static,
+    F: Fn(&Lua, RuntimeCtxPayload) -> mlua::prelude::LuaResult<RuntimeCtxPayload> + 'static,
   {
     let lua_handler = runtime.create_function(handler)?;
 

@@ -17,7 +17,7 @@ use crate::{
   Lapse,
   runner::{
     ExecutionResult, Runner,
-    ctx::RuntimeExecutionCtx,
+    ctx::RuntimeCtxPayload,
     error::RunnerError,
     runtime::{hooks::HooksApi, json::LapseJsonApi, lapse::LapseLuaApi},
   },
@@ -206,7 +206,7 @@ impl Lapse {
   ) -> crate::Result<ExecutionResult> {
     let req = self.read_document(name)?;
 
-    let mut runtime = runner.init_runtime(RuntimeExecutionCtx::PreEvaluation(req));
+    let mut runtime = runner.init_runtime(RuntimeCtxPayload::PreEvaluation(req));
     let response = runtime.execute().await?;
 
     self.save_log(&response)?;
