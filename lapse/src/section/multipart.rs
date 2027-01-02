@@ -152,7 +152,7 @@ impl MultipartRequest {
       status: status_code,
       headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
-      section: Section::Multipart(self.clone()), // TODO: check if this clone is avoidable
+      section: Section::Multipart(self.clone()),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

@@ -148,7 +148,7 @@ impl HttpRequest {
       status: status_code,
       headers: SectionRequestHeaders(log_headers),
       timestamp: start_timestamp,
-      section: Section::Http(self.clone()), // TODO: check how to avoid this clone
+      section: Section::Http(self.clone()),
       duration: start_time
         .elapsed()
         .expect("Time should go forward")

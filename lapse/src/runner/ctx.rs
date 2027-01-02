@@ -27,7 +27,7 @@ impl TryInto<String> for RuntimeCtxPayload {
     match self {
       RuntimeCtxPayload::PreEvaluation(content) => Ok(content),
       RuntimeCtxPayload::PreParsing(content) => Ok(content),
-      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+      _ => Err(RunnerError::IncompatiblePayload.into()),
     }
   }
 }
@@ -37,7 +37,7 @@ impl TryInto<Section> for RuntimeCtxPayload {
   fn try_into(self) -> Result<Section, Self::Error> {
     match self {
       RuntimeCtxPayload::PreExecution(section) => Ok(section),
-      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+      _ => Err(RunnerError::IncompatiblePayload.into()),
     }
   }
 }
@@ -48,7 +48,7 @@ impl TryInto<ExecutionResult> for RuntimeCtxPayload {
   fn try_into(self) -> Result<ExecutionResult, Self::Error> {
     match self {
       RuntimeCtxPayload::PostExecution(execution_result) => Ok(execution_result),
-      _ => Err(RunnerError::UnexecutableSection.into()), // TODO: define a proper error variant
+      _ => Err(RunnerError::IncompatiblePayload.into()),
     }
   }
 }

@@ -176,15 +176,17 @@ impl Lapse {
           RuntimeCtxPayload::PreExecution(section) => {
             Ok(RuntimeCtxPayload::PreExecution(match section {
               Section::Http(mut http_request) => {
-                let ensured_url = ensure_url_scheme(default_scheme.to_string(), &http_request.url)
-                  .expect("TODO handle this error");
-                http_request.url = ensured_url;
+                http_request.url = ensure_url_scheme(default_scheme.to_string(), &http_request.url)
+                  .map_err(|err| {
+                    mlua::Error::RuntimeError(format!("Could not ensure url scheme: {err}"))
+                  })?;
                 Section::Http(http_request)
               }
               Section::Multipart(mut multipart_request) => {
                 multipart_request.url =
-                  ensure_url_scheme(default_scheme.to_string(), &multipart_request.url)
-                    .expect("TODO handle this error");
+                  ensure_url_scheme(default_scheme.to_string(), &multipart_request.url).map_err(
+                    |err| mlua::Error::RuntimeError(format!("Could not ensure url scheme: {err}")),
+                  )?;
 
                 Section::Multipart(multipart_request)
               }

@@ -23,7 +23,7 @@ impl UserData for LapseLuaApi {
       let raw_doc = this
         .lapse
         .read_document(&name)
-        .map_err(|_| mlua::Error::RuntimeError(format!("Could not find request {}", name)))?;
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not get document: {err}")))?;
 
       Ok(raw_doc)
     });
@@ -33,9 +33,11 @@ impl UserData for LapseLuaApi {
         .runner
         .execute_hooks(event_payload)
         .await
-        .expect("TODO handle this error");
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute hooks: {err}")))?;
 
-      let as_string: String = new_payload.try_into().expect("TODO handle this error");
+      let as_string: String = new_payload.try_into().map_err(|err| {
+        mlua::Error::RuntimeError(format!("Could not convert hooks response: {err}"))
+      })?;
 
       let evaluated_doc = this
         .runner
@@ -50,9 +52,11 @@ impl UserData for LapseLuaApi {
         .runner
         .execute_hooks(event_payload)
         .await
-        .expect("TODO handle this error");
+        .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute hooks: {err}")))?;
 
-      let as_pre_parse_doc: String = new_payload.try_into().expect("TODO handle this error");
+      let as_pre_parse_doc: String = new_payload.try_into().map_err(|err| {
+        mlua::Error::RuntimeError(format!("Could not convert hooks response: {err}"))
+      })?;
 
       let sections = parse_document(&as_pre_parse_doc)
         .map_err(|err| mlua::Error::RuntimeError(format!("Could not parse document: {err}")))?;
@@ -67,8 +71,10 @@ impl UserData for LapseLuaApi {
           .runner
           .execute_hooks(event_payload)
           .await
-          .expect("TODO add error handling here");
-        let as_section: Section = new_payload.try_into().expect("TODO handle this error");
+          .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute hooks: {err}")))?;
+        let as_section: Section = new_payload.try_into().map_err(|err| {
+          mlua::Error::RuntimeError(format!("Could not convert hooks response: {err}"))
+        })?;
 
         let result = as_section
           .execute()
@@ -80,8 +86,10 @@ impl UserData for LapseLuaApi {
           .runner
           .execute_hooks(result_payload)
           .await
-          .expect("TODO handle this error");
-        let as_result: ExecutionResult = new_payload.try_into().expect("TODO handle this error");
+          .map_err(|err| mlua::Error::RuntimeError(format!("Could not execute hooks: {err}")))?;
+        let as_result: ExecutionResult = new_payload.try_into().map_err(|err| {
+          mlua::Error::RuntimeError(format!("Could not convert hooks response: {err}"))
+        })?;
 
         Ok(as_result)
       },
