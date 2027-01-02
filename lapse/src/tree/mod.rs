@@ -23,6 +23,12 @@ impl Deref for Tree {
   }
 }
 
+impl From<Vec<String>> for Tree {
+  fn from(value: Vec<String>) -> Self {
+    Self(value.into_iter().map(TreeEntry::Entry).collect())
+  }
+}
+
 #[derive(Clone, Copy)]
 pub struct FlatTreeConfig {
   pub files: bool,

@@ -56,11 +56,11 @@ async fn entrypoint() -> error::Result<()> {
       }
     },
     Command::Run { script } => {
-      command::script::run(&script).await?;
+      command::script::run(script).await?;
     }
     Command::Script(script_command) => match script_command {
       ScriptCommand::Run { script } => {
-        command::script::run(&script).await?;
+        command::script::run(script).await?;
       }
       ScriptCommand::Ls => {
         command::script::ls().await?;
