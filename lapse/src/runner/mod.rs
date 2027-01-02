@@ -139,11 +139,15 @@ impl Runner {
   }
 
   pub async fn run_script(&self, name: &str) -> crate::Result<()> {
-    let scripts = self.scripts.borrow();
+    // Scoped borrow, so that we free the reference before the await
+    let script = {
+      let scripts = self.scripts.borrow();
 
-    let script = scripts
-      .get(name)
-      .ok_or(RunnerError::NoScript(name.to_string()))?;
+      scripts
+        .get(name)
+        .ok_or(RunnerError::NoScript(name.to_string()))?
+        .clone()
+    };
 
     script.call_async::<()>(()).await?;
 
