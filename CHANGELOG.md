@@ -24,12 +24,17 @@ https://github.com/gab1618/lapse/compare/latest..HEAD
 - Enabled safe Stdlib modules
 - Section parsing system
 - Env config file to default template
+- Lua initialization module
+- Programatic hooks system
+- Hooks modify directly the request payloads for each step
 
 ### Removed
 
 - Inline params
 - Inline requests
 - `Requests` dir and markdown files as requests
+- `scripts` as hooks, alongside with the `hooks.json` env file
+- Logs no longer store `request`, since the `section` field already covers pretty much any need you might have
 
 ## [0.4.0] - 2026-08-28
 
