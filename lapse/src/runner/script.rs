@@ -9,6 +9,8 @@ impl Lapse {
     let script_content = fs::read_to_string(script_path).map_err(RunnerError::ReadScriptFile)?;
     let runner = self.load_runner().await?;
 
+    runner.set_execution_path(&self.scripts_path().display().to_string())?;
+
     runner.run(&script_content).await?;
 
     Ok(())

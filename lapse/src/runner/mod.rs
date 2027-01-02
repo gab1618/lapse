@@ -9,7 +9,7 @@ pub mod value;
 #[cfg(test)]
 mod test;
 
-use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Value};
+use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Table, Value};
 
 use std::{cell::RefCell, fmt::Display, rc::Rc};
 
@@ -113,6 +113,17 @@ impl Runner {
   pub async fn run(&self, content: &str) -> crate::Result<()> {
     let loaded = self.runtime.load(content);
     loaded.exec_async().await?;
+
+    Ok(())
+  }
+
+  pub fn set_execution_path(&self, path: &str) -> crate::Result<()> {
+    let globals = self.runtime.globals();
+    let package: Table = globals.get("package")?;
+
+    let formated_full_path = format!("{path}/?/init.lua;{path}/?.lua");
+
+    package.set("path", formated_full_path)?;
 
     Ok(())
   }
