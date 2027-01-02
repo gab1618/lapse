@@ -211,6 +211,8 @@ impl Lapse {
     let init_module_file_path = self.lua_path().join("init.lua");
     let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
 
+    Runner::set_runtime_execution_path(&runtime, &self.lua_path().display().to_string())?;
+
     let module = runtime.load(init_module_content);
 
     module.exec_async().await?;

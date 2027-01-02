@@ -118,7 +118,11 @@ impl Runner {
   }
 
   pub fn set_execution_path(&self, path: &str) -> crate::Result<()> {
-    let globals = self.runtime.globals();
+    Self::set_runtime_execution_path(&self.runtime, path)
+  }
+
+  pub fn set_runtime_execution_path(runtime: &Lua, path: &str) -> crate::Result<()> {
+    let globals = runtime.globals();
     let package: Table = globals.get("package")?;
 
     let formated_full_path = format!("{path}/?/init.lua;{path}/?.lua");
