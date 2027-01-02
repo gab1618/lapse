@@ -9,7 +9,7 @@
 ---@class Hooks
 Hooks = {}
 
----@alias HookHandler fun(ctx: HookHandlerCtx): HookHandlerCtx
+---@alias HookHandler fun(ctx: HookHandlerCtx)
 
 ---@class HookHandlerCtx
 ---@field stage Event
