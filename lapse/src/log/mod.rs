@@ -8,19 +8,12 @@ use crate::{Lapse, log::error::LogError, runner::ExecutionResult};
 #[cfg(test)]
 mod test;
 
-#[cfg_attr(test, derive(Debug, PartialEq))]
-#[derive(Default, serde::Serialize, serde::Deserialize)]
-pub struct ResponseLog {
-  pub request: String,
-  pub result: ExecutionResult,
-}
-
 impl Lapse {
-  pub fn save_log(&self, log: &ResponseLog) -> crate::Result<()> {
+  pub fn save_log(&self, log: &ExecutionResult) -> crate::Result<()> {
     // Ensure logs path exists
     fs::create_dir_all(self.logs_path()).map_err(LogError::EnsureLogsDir)?;
 
-    let filename = log.result.timestamp.to_string();
+    let filename = log.timestamp.to_string();
 
     let full_file_path = self.logs_path().join(filename);
 

@@ -1,5 +1,6 @@
 pub mod http;
 pub mod multipart;
+pub mod url;
 mod utils;
 
 use chumsky::{prelude::*, text::whitespace};

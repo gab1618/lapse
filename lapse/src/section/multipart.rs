@@ -1,9 +1,21 @@
-use std::{collections::HashMap, str::FromStr as _};
+use std::{
+  collections::HashMap,
+  str::FromStr as _,
+  time::{SystemTime, UNIX_EPOCH},
+};
 
 use http::{HeaderMap, HeaderName, HeaderValue};
 use mlua::{FromLua, IntoLua, Value};
+use reqwest::Client;
 
-use crate::section::{error::SectionError, headers::SectionRequestHeaders};
+use crate::{
+  runner::{ExecutionResult, error::RunnerError},
+  section::{
+    Section,
+    error::SectionError,
+    headers::{SectionRequestHeader, SectionRequestHeaders},
+  },
+};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -74,5 +86,79 @@ impl MultipartRequest {
       .collect::<crate::Result<HeaderMap>>()?;
 
     Ok(headers)
+  }
+
+  pub async fn execute(&self) -> crate::Result<ExecutionResult> {
+    let start_time = SystemTime::now();
+    let start_timestamp = start_time
+      .duration_since(UNIX_EPOCH)
+      .expect("Time should go forward")
+      .as_nanos();
+    let client = Client::builder()
+      .cookie_store(true)
+      .build()
+      .map_err(RunnerError::CreateClient)?;
+
+    let mut form = reqwest::multipart::Form::new();
+
+    for (field, value) in self.body.iter() {
+      match value {
+        MultipartRequestValue::File(f) => {
+          form = form
+            .file(field.to_string(), f.to_string())
+            .await
+            .map_err(|_| RunnerError::AddFile)?;
+        }
+        MultipartRequestValue::Text(s) => {
+          form = form.text(field.to_string(), s.to_string());
+        }
+      }
+    }
+
+    let headers = self.headers()?;
+
+    let response = client
+      .post(&self.url)
+      .headers(headers)
+      .multipart(form)
+      .send()
+      .await
+      .map_err(RunnerError::ExecuteRequest)?;
+
+    let log_headers = response
+      .headers()
+      .iter()
+      .map(|(name, value)| {
+        let str_value = value
+          .to_str()
+          .map_err(RunnerError::HeaderToStr)?
+          .to_string();
+
+        Ok(SectionRequestHeader {
+          name: name.to_string(),
+          value: str_value,
+        })
+      })
+      .collect::<crate::Result<Vec<_>>>()?;
+
+    let status_code = response.status().as_u16();
+    let response_body = response
+      .text()
+      .await
+      .map_err(RunnerError::GetResponseBody)?;
+
+    let response = ExecutionResult {
+      text: response_body,
+      status: status_code,
+      headers: SectionRequestHeaders(log_headers),
+      timestamp: start_timestamp,
+      section: Section::Multipart(self.clone()),
+      duration: start_time
+        .elapsed()
+        .expect("Time should go forward")
+        .as_nanos(),
+    };
+
+    Ok(response)
   }
 }

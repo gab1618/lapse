@@ -52,15 +52,6 @@ impl TempLapse {
 
     serde_json::to_writer(secrets, &env.secrets).map_err(|_| EnvError::SerializeVariables)?;
 
-    let hooks = OpenOptions::new()
-      .write(true)
-      .truncate(true)
-      .create(true)
-      .open(full_env_path.join("hooks.json"))
-      .map_err(EnvError::OpenVariables)?;
-
-    serde_json::to_writer(hooks, &env.hooks).map_err(|_| EnvError::SerializeVariables)?;
-
     let config = OpenOptions::new()
       .write(true)
       .truncate(true)
@@ -68,7 +59,7 @@ impl TempLapse {
       .open(full_env_path.join("config.json"))
       .map_err(EnvError::OpenVariables)?;
 
-    serde_json::to_writer(config, &env.hooks).map_err(|_| EnvError::SerializeVariables)?;
+    serde_json::to_writer(config, &env.config).map_err(|_| EnvError::SerializeVariables)?;
 
     Ok(())
   }

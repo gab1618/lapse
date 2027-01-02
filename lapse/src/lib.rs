@@ -4,7 +4,6 @@ pub mod env;
 pub mod error;
 pub mod log;
 pub mod runner;
-pub mod script;
 pub mod section;
 pub mod state;
 pub mod tree;
@@ -49,5 +48,8 @@ impl Lapse {
   }
   fn scripts_path(&self) -> PathBuf {
     self.path.join("scripts")
+  }
+  fn lua_path(&self) -> PathBuf {
+    self.path.join("lua")
   }
 }

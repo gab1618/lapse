@@ -26,15 +26,15 @@ Not only this simplifies the whole proccess of using it, but it also lets you us
 ```
 ├── .lapse
 ├── env
-│   ├── hooks.json
 │   ├── secrets.json
 │   ├── config.json
 │   ├── variables.json
 │   └── other-env
-│       ├── hooks.json
 │       ├── secrets.json
 │       ├── config.json
 │       └── variables.json
+├── lua
+│   └── init.lua
 ├── documents
 │   └── httpbin.ls
 └── scripts
@@ -81,22 +81,20 @@ Env variable files are just json files with values. Any json valid value is acce
 
 Same goes for secrets.
 
-This is what a hooks file looks like
+### Lua
 
-```json
-{
-  "pre-execution": {
-    "enabled": true,
-    "scripts": ["pre.lua"]
-  },
-  "post-execution": {
-    "enabled": false,
-    "scripts": ["post.lua"]
-  }
-}
+The `lua` dir contains lua code that executes on runner initialization. `lua/init.lua` is the entrypoint
+
+```lua
+Hooks:add({
+  event = "pre-execution",
+  handler = function(ctx)
+    ctx.payload.url = "changed.com"
+  end
+})
 ```
 
-The keys are the event names. The scripts path is relative to the `scripts` folder, and the scripts are executed in the order they are passed to the array.
+In the initialization module, we can register hooks that trigger and can modify the payload as it goes
 
 ### Scripts
 
@@ -263,7 +261,7 @@ Here is an example of a simple script that loads a document and execute its firs
 
 ```lua
 local doc = Lapse:get_document("httpbin/get")
-local result = Lapse:execute(doc[0])
+local result = Lapse:execute_section(doc[0])
 print(result.status)
 print(result.text)
 print(result.duration)

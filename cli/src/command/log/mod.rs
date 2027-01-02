@@ -113,7 +113,7 @@ fn log_details(entry: usize, body: bool) -> crate::Result<()> {
 
   if let Some(log) = target_log {
     if body {
-      print!("{}", log.result.text);
+      print!("{}", log.text);
     } else {
       let detailed = DetailedLogEntry(log);
       print!("{detailed}");

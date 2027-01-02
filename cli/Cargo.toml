@@ -12,8 +12,8 @@ clap = { version = "4.6.1", features = ["derive"] }
 clap_complete = "4.6.7"
 inquire = "0.9.4"
 lapse = { workspace = true }
-tokio = { version = "1.52.3", features = ["full"] }
 thiserror = { workspace = true }
+tokio = { workspace = true }
 nucleo-matcher = "0.3.1"
 minus = { version = "5.7.2", features = ["static_output"] }
 is-terminal = "0.4.17"

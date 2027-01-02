@@ -1,7 +1,6 @@
 use crate::{
   env::error::EnvError, log::error::LogError, runner::error::RunnerError,
-  script::error::ScriptError, section::error::SectionError, state::error::StateError,
-  tree::error::TreeError,
+  section::error::SectionError, state::error::StateError, tree::error::TreeError,
 };
 
 #[derive(Debug, thiserror::Error)]
@@ -24,8 +23,6 @@ pub enum Error {
   Lua(#[from] mlua::Error),
   #[error(transparent)]
   Tree(#[from] TreeError),
-  #[error(transparent)]
-  Script(#[from] ScriptError),
   #[error(transparent)]
   SectionParsing(#[from] SectionError),
   #[error(transparent)]

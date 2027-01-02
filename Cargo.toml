@@ -12,6 +12,7 @@ tempfile = "3.27.0"
 lapse = { path = "lapse", version = "0.4.0" }
 lapse-template = { path = "template", version = "0.4.0" }
 serde = { version = "1.0.228", features = ["derive"] }
+tokio = { version = "1.52.3", features = ["full"] }
 
 [workspace.package]
 version = "0.4.0"

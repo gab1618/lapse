@@ -1,12 +1,12 @@
 use std::{fmt::Display, time::Duration};
 
 use chrono::{DateTime, Local};
-use lapse::{log::ResponseLog, section::Section};
+use lapse::{runner::ExecutionResult, section::Section};
 
 use colored::{Color, Colorize as _};
 
-pub struct DetailedLogEntry(pub ResponseLog);
-pub struct InlineLogEntry(pub ResponseLog);
+pub struct DetailedLogEntry(pub ExecutionResult);
+pub struct InlineLogEntry(pub ExecutionResult);
 
 fn status_color(status: u16) -> colored::Color {
   match status {
@@ -54,12 +54,12 @@ impl<'a> Display for InlineDisplaySection<'a> {
 
 impl Display for InlineLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    let section = &self.0.result.section;
+    let section = &self.0.section;
     let inline_section_representation = InlineDisplaySection(section);
 
     let curr_time = Local::now();
-    let dt = DateTime::from_timestamp_nanos(self.0.result.timestamp as i64)
-      .with_timezone(&curr_time.timezone());
+    let dt =
+      DateTime::from_timestamp_nanos(self.0.timestamp as i64).with_timezone(&curr_time.timezone());
     let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
     write!(
       f,
@@ -72,20 +72,17 @@ impl Display for InlineLogEntry {
   }
 }
 
+// TODO: display section as well
 impl Display for DetailedLogEntry {
   fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-    let request = &self.0.request;
-    writeln!(f, "{} {}", "Request".black(), request.green())?;
-
     let curr_time = Local::now();
     let curr_timezone = curr_time.timezone();
 
-    let dt =
-      DateTime::from_timestamp_nanos(self.0.result.timestamp as i64).with_timezone(&curr_timezone);
+    let dt = DateTime::from_timestamp_nanos(self.0.timestamp as i64).with_timezone(&curr_timezone);
     let formated_date = dt.format("%d-%m-%Y %H:%M:%S").to_string();
     writeln!(f, "{} {}", "Date:".black(), formated_date.cyan())?;
 
-    let base_duration = Duration::from_nanos_u128(self.0.result.duration);
+    let base_duration = Duration::from_nanos_u128(self.0.duration);
     let duration_milis = base_duration.as_millis();
     writeln!(
       f,
@@ -98,17 +95,12 @@ impl Display for DetailedLogEntry {
       f,
       "{} {}\n",
       "Status:".black(),
-      self
-        .0
-        .result
-        .status
-        .to_string()
-        .color(status_color(self.0.result.status))
+      self.0.status.to_string().color(status_color(self.0.status))
     )?;
 
     writeln!(f, "{}\n", "Headers".red())?;
 
-    for header in self.0.result.headers.iter() {
+    for header in self.0.headers.iter() {
       writeln!(
         f,
         "{}: {}",
@@ -118,7 +110,7 @@ impl Display for DetailedLogEntry {
     }
 
     writeln!(f)?;
-    writeln!(f, "{}", self.0.result.text)?;
+    writeln!(f, "{}", self.0.text)?;
 
     Ok(())
   }

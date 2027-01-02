@@ -18,4 +18,8 @@ pub enum RunnerError {
   AddFile,
   #[error("Could not create request client: {0}")]
   CreateClient(#[source] reqwest::Error),
+  #[error("Could not read script: {0}")]
+  ReadScriptFile(#[source] std::io::Error),
+  #[error("Could not convert runtime payload: incompatible type")]
+  IncompatiblePayload,
 }

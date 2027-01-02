@@ -1,5 +1,5 @@
-local request = Lapse:get_section("get")
-local result = Lapse:execute(request)
+local request = Lapse:get_document("get")
+local result = Lapse:execute_section(request)
 print(result.status)
 print(result.text)
 print(result.section)

@@ -1,6 +1,6 @@
 use std::ops::{Deref, DerefMut};
 
-use mlua::{FromLua, IntoLua, Value};
+use mlua::{Error::RuntimeError, FromLua, IntoLua, Value};
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
 #[derive(Clone, serde::Serialize, serde::Deserialize, Default)]
@@ -22,7 +22,10 @@ impl IntoLua for SectionRequestHeader {
 
 impl FromLua for SectionRequestHeader {
   fn from_lua(value: Value, _lua: &mlua::prelude::Lua) -> mlua::prelude::LuaResult<Self> {
-    let table = value.as_table().expect("Missing error handling");
+    let table = value.as_table().ok_or(RuntimeError(format!(
+      "Expected value to be table, got {} instead",
+      value.type_name()
+    )))?;
 
     let name = table.get("name")?;
     let value = table.get("value")?;
@@ -54,7 +57,10 @@ impl FromLua for SectionRequestHeaders {
     value: mlua::prelude::LuaValue,
     _lua: &mlua::prelude::Lua,
   ) -> mlua::prelude::LuaResult<Self> {
-    let as_table = value.as_table().expect("Missing error handling");
+    let as_table = value.as_table().ok_or(RuntimeError(format!(
+      "Expected value to be table, got {} instead",
+      value.type_name()
+    )))?;
 
     let mut result = SectionRequestHeaders::default();
 
