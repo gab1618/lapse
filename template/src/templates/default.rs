@@ -29,6 +29,11 @@ impl Default for LapsePreset {
         "scripts/.luarc.json".to_string(),
         include_str!("../../templates/default/scripts/.luarc.json").to_string(),
       ),
+      Dir("scripts/typings".to_string()),
+      File(
+        "scripts/typings/lapse.lua".to_string(),
+        include_str!("../../templates/default/scripts/typings/lapse.lua").to_string(),
+      ),
       Dir("lua".to_string()),
       File(
         "lua/init.lua".to_string(),
@@ -45,8 +50,8 @@ impl Default for LapsePreset {
       ),
       Dir(".lapse/typings".to_string()),
       File(
-        ".lapse/typings/lapse.lua".to_string(),
-        include_str!("../../templates/default/.lapse/typings/lapse.lua").to_string(),
+        ".lapse/typings/section.lua".to_string(),
+        include_str!("../../templates/default/.lapse/typings/section.lua").to_string(),
       ),
       File(
         ".lapse/typings/json.lua".to_string(),
