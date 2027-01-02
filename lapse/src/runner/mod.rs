@@ -137,12 +137,12 @@ impl Runner {
     Ok(())
   }
 
-  pub fn run_script(&self, name: &str) -> crate::Result<()> {
+  pub async fn run_script(&self, name: &str) -> crate::Result<()> {
     let scripts = self.scripts.borrow();
 
     let script = scripts.get(name).expect("TODO handle this error");
 
-    script.call::<()>(())?;
+    script.call_async::<()>(()).await?;
 
     Ok(())
   }
