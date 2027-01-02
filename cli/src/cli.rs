@@ -43,7 +43,7 @@ pub enum Command {
     dry_run: bool,
   },
   /// Runs a script
-  Run { script: Option<String> },
+  Run { script: String },
   /// Logs a request's response logs history
   Log {
     /// Shows specific entry by index
@@ -83,7 +83,7 @@ pub enum ScriptCommand {
   /// Runs a script
   Run {
     /// The script name
-    script: Option<String>,
+    script: String,
   },
   /// Lists all scripts
   Ls {

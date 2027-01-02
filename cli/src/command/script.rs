@@ -1,14 +1,11 @@
 use lapse::tree::{FlatTreeConfig, resource::Resource};
 
-use crate::{collection::output_tree, command::open_lapse, select::select_tree_entry};
+use crate::{collection::output_tree, command::open_lapse};
 
-pub async fn run(script: Option<String>) -> crate::Result<()> {
+pub async fn run(script: &str) -> crate::Result<()> {
   let lapse = open_lapse()?;
-  let tree = lapse.get_resource_tree(Resource::Scripts, None)?;
 
-  let selected_script = select_tree_entry(&tree, script, Default::default())?;
-
-  lapse.run_script(&selected_script).await?;
+  lapse.run_script(script).await?;
 
   Ok(())
 }

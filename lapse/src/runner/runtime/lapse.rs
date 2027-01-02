@@ -2,7 +2,9 @@ use mlua::{UserData, UserDataMethods};
 
 use crate::{
   Lapse,
-  runner::{ExecutionResult, Runner, ctx::RuntimeCtxPayload},
+  runner::{
+    ExecutionResult, Runner, ctx::RuntimeCtxPayload, runtime::scripts::RegisterScriptInput,
+  },
   section::{Section, parsing::parse_document},
 };
 
@@ -103,5 +105,14 @@ impl UserData for LapseLuaApi {
 
       Ok(result)
     });
+
+    methods.add_async_method(
+      "register_script",
+      |_lua, this, args: RegisterScriptInput| async move {
+        let mut registry = this.runner.scripts.borrow_mut();
+        registry.add(args.name, args.handler);
+        Ok(())
+      },
+    );
   }
 }

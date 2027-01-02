@@ -14,7 +14,10 @@ use mlua::{Error::RuntimeError, FromLua, IntoLua, Lua, Table, Value};
 use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 use crate::{
-  runner::{ctx::RuntimeCtxPayload, runtime::hooks::Hooks},
+  runner::{
+    ctx::RuntimeCtxPayload,
+    runtime::{hooks::Hooks, scripts::ScriptRegistry},
+  },
   section::{Section, headers::SectionRequestHeaders},
 };
 
@@ -23,6 +26,7 @@ use crate::{
 pub struct Runner {
   pub runtime: Lua,
   pub hooks: Rc<RefCell<Hooks>>,
+  pub scripts: Rc<RefCell<ScriptRegistry>>,
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -107,6 +111,7 @@ impl Runner {
     Self {
       runtime,
       hooks: Default::default(),
+      scripts: Default::default(),
     }
   }
 
@@ -128,6 +133,16 @@ impl Runner {
     let formated_full_path = format!("{path}/?/init.lua;{path}/?.lua");
 
     package.set("path", formated_full_path)?;
+
+    Ok(())
+  }
+
+  pub fn run_script(&self, name: &str) -> crate::Result<()> {
+    let scripts = self.scripts.borrow();
+
+    let script = scripts.get(name).expect("TODO handle this error");
+
+    script.call::<()>(())?;
 
     Ok(())
   }

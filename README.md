@@ -37,8 +37,6 @@ Not only this simplifies the whole proccess of using it, but it also lets you us
 │   └── init.lua
 ├── documents
 │   └── httpbin.ls
-└── scripts
-    └── test.lua
 ```
 
 ### Documents

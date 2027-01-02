@@ -23,6 +23,7 @@ use crate::{
       hooks::{Event, Hooks, HooksApi},
       json::LapseJsonApi,
       lapse::LapseLuaApi,
+      scripts::ScriptRegistry,
     },
   },
   section::parsing::url::ensure_url_scheme,
@@ -199,6 +200,7 @@ impl Lapse {
       &runtime,
     )?;
     let hooks = Rc::new(RefCell::new(default_hooks));
+    let scripts = Rc::new(RefCell::new(ScriptRegistry::default()));
 
     let globals = runtime.globals();
 
@@ -211,6 +213,7 @@ impl Lapse {
     let runner = Runner {
       runtime: runtime.clone(),
       hooks,
+      scripts,
     };
 
     // Runner basically just holds smart pointers, so it is fine to clone it
