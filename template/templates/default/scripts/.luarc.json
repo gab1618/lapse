@@ -1,7 +1,6 @@
 {
   "workspace.library": [
-    "../.lapse/typings",
-    "./typings"
+    "../.lapse/typings"
   ],
   "runtime.version": "Lua 5.4",
   "runtime.builtin": {

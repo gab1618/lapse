@@ -208,6 +208,14 @@ impl Lapse {
     globals.set("Json", LapseJsonApi)?;
     globals.set("Hooks", HooksApi::new(hooks.clone()))?;
 
+    let runner = Runner {
+      runtime: runtime.clone(),
+      hooks,
+    };
+
+    // Runner basically just holds smart pointers, so it is fine to clone it
+    globals.set("Lapse", LapseLuaApi::new(self.clone(), runner.clone()))?;
+
     let init_module_file_path = self.lua_path().join("init.lua");
     let init_module_content = fs::read_to_string(init_module_file_path).unwrap_or_default();
 
@@ -218,11 +226,6 @@ impl Lapse {
     module.exec_async().await?;
 
     globals.remove("Hooks")?;
-
-    let runner = Runner { runtime, hooks };
-
-    // Runner basically just holds smart pointers, so it is fine to clone it
-    globals.set("Lapse", LapseLuaApi::new(self.clone(), runner.clone()))?;
 
     Ok(runner)
   }
