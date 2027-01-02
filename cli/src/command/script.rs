@@ -2,6 +2,7 @@ use colored::Colorize;
 use lapse::tree::{FlatTreeConfig, Tree};
 
 use crate::{command::open_lapse, select::select_tree_entry};
+
 pub async fn run(script: Option<String>) -> crate::Result<()> {
   let lapse = open_lapse()?;
   let runner = lapse.load_runner().await?;
@@ -30,7 +31,7 @@ pub async fn ls() -> crate::Result<()> {
   let scripts = runner.scripts.borrow();
   let all_entries = scripts.all();
 
-  for (entry_name, _) in all_entries {
+  for entry_name in all_entries.keys() {
     println!("{}", entry_name.cyan());
   }
 

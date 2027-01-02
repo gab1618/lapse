@@ -16,6 +16,7 @@ use std::{cell::RefCell, fmt::Display, rc::Rc};
 use crate::{
   runner::{
     ctx::RuntimeCtxPayload,
+    error::RunnerError,
     runtime::{hooks::Hooks, scripts::ScriptRegistry},
   },
   section::{Section, headers::SectionRequestHeaders},
@@ -140,7 +141,9 @@ impl Runner {
   pub async fn run_script(&self, name: &str) -> crate::Result<()> {
     let scripts = self.scripts.borrow();
 
-    let script = scripts.get(name).expect("TODO handle this error");
+    let script = scripts
+      .get(name)
+      .ok_or(RunnerError::NoScript(name.to_string()))?;
 
     script.call_async::<()>(()).await?;
 

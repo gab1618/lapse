@@ -22,4 +22,6 @@ pub enum RunnerError {
   ReadScriptFile(#[source] std::io::Error),
   #[error("Could not convert runtime payload: incompatible type")]
   IncompatiblePayload,
+  #[error("No script named {0} found")]
+  NoScript(String),
 }
