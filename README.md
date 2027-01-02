@@ -92,11 +92,19 @@ Hooks:add({
 })
 ```
 
-In the initialization module, we can register hooks that trigger and can modify the payload as it goes
+In the initialization module, we can register hooks that trigger and can modify the payload as it goes.
 
-### Scripts
+We can also register scripts, which you can execute using `lapse run <script>`:
 
-Scripts are just lua scripts. We will have more details about their API later.
+```lua
+Lapse:register_script({
+  name = "main",
+  handler = function()
+    print("Main script here!")
+  end
+})
+```
+
 
 ### Secrets
 
