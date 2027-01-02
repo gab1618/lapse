@@ -23,7 +23,15 @@ function Lapse:parse_document(content) end
 ---@return ExecutionResult
 function Lapse:execute_section(section) end
 
----Executes a document, given its name. TODO: add the return type
+---Executes a document, given its name.
 ---@param name string
----@return any
+---@return ExecutionResult
 function Lapse:execute_document(name) end
+
+---@class RegisterScriptArgs
+---@field name string
+---@field handler function
+
+---Registers a script
+---@param args RegisterScriptArgs
+function Lapse:register_script(args) end
