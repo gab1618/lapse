@@ -19,8 +19,13 @@ use crate::{
     ExecutionResult, Runner,
     ctx::RuntimeCtxPayload,
     error::RunnerError,
-    runtime::{hooks::HooksApi, json::LapseJsonApi, lapse::LapseLuaApi},
+    runtime::{
+      hooks::{Event, Hooks, HooksApi},
+      json::LapseJsonApi,
+      lapse::LapseLuaApi,
+    },
   },
+  section::parsing::url::ensure_url_scheme,
 };
 
 use http::HttpRequest;
@@ -157,17 +162,46 @@ impl Lapse {
 
   pub async fn load_runner(&self) -> crate::Result<Runner> {
     let runtime = Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default())?;
-    let hooks = Rc::new(RefCell::new(Default::default()));
+    let mut default_hooks = Hooks::default();
+
+    let curr_env_name = &self.current_env().unwrap_or_default();
+    let env = self.get_env(curr_env_name)?;
+
+    default_hooks.add_fn(
+      Event::PreExecution,
+      move |_lua, payload| {
+        let default_scheme = env.config.default_scheme.clone();
+
+        match payload {
+          RuntimeCtxPayload::PreExecution(section) => {
+            Ok(RuntimeCtxPayload::PreExecution(match section {
+              Section::Http(mut http_request) => {
+                let ensured_url = ensure_url_scheme(default_scheme.to_string(), &http_request.url)
+                  .expect("TODO handle this error");
+                http_request.url = ensured_url;
+                Section::Http(http_request)
+              }
+              Section::Multipart(mut multipart_request) => {
+                multipart_request.url =
+                  ensure_url_scheme(default_scheme.to_string(), &multipart_request.url)
+                    .expect("TODO handle this error");
+
+                Section::Multipart(multipart_request)
+              }
+              _ => unreachable!(),
+            }))
+          }
+          _ => unreachable!(),
+        }
+      },
+      &runtime,
+    )?;
+    let hooks = Rc::new(RefCell::new(default_hooks));
 
     let globals = runtime.globals();
 
-    let curr_env_name = &self.current_env().unwrap_or_default();
-    let mut env = self.get_env(curr_env_name)?;
-
     globals.set("Env", env.variables)?;
     globals.set("Secret", env.secrets)?;
-
-    let config = std::mem::take(&mut env.config);
 
     globals.set("Json", LapseJsonApi)?;
     globals.set("Hooks", HooksApi::new(hooks.clone()))?;
@@ -181,19 +215,10 @@ impl Lapse {
 
     globals.remove("Hooks")?;
 
-    let default_scheme = env.config.default_scheme.to_string();
-
-    let runner = Runner {
-      runtime,
-      hooks,
-      default_scheme,
-    };
+    let runner = Runner { runtime, hooks };
 
     // Runner basically just holds smart pointers, so it is fine to clone it
-    globals.set(
-      "Lapse",
-      LapseLuaApi::new(self.clone(), config, runner.clone()),
-    )?;
+    globals.set("Lapse", LapseLuaApi::new(self.clone(), runner.clone()))?;
 
     Ok(runner)
   }

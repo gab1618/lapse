@@ -2,24 +2,18 @@ use mlua::{UserData, UserDataMethods};
 
 use crate::{
   Lapse,
-  env::config::EnvConfig,
   runner::{ExecutionResult, Runner, ctx::RuntimeCtxPayload},
   section::{Section, parsing::parse_document},
 };
 
 pub struct LapseLuaApi {
   lapse: Lapse,
-  config: EnvConfig,
   runner: Runner,
 }
 
 impl LapseLuaApi {
-  pub fn new(lapse: Lapse, config: EnvConfig, runner: Runner) -> Self {
-    Self {
-      lapse,
-      config,
-      runner,
-    }
+  pub fn new(lapse: Lapse, runner: Runner) -> Self {
+    Self { lapse, runner }
   }
 }
 

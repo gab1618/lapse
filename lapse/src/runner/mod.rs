@@ -23,7 +23,6 @@ use crate::{
 pub struct Runner {
   pub runtime: Lua,
   pub hooks: Rc<RefCell<Hooks>>,
-  pub default_scheme: String, // TODO: use it again
 }
 
 #[cfg_attr(test, derive(Debug, PartialEq))]
@@ -100,10 +99,9 @@ impl Runner {
 
     Ok(ctx)
   }
-  pub fn new(runtime: Lua, default_scheme: String) -> Self {
+  pub fn new(runtime: Lua) -> Self {
     Self {
       runtime,
-      default_scheme,
       hooks: Default::default(),
     }
   }
