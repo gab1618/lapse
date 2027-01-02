@@ -1,6 +1,6 @@
-use lapse::tree::{FlatTreeConfig, resource::Resource};
+use colored::Colorize;
 
-use crate::{collection::output_tree, command::open_lapse};
+use crate::command::open_lapse;
 
 pub async fn run(script: &str) -> crate::Result<()> {
   let lapse = open_lapse()?;
@@ -10,12 +10,16 @@ pub async fn run(script: &str) -> crate::Result<()> {
   Ok(())
 }
 
-pub fn ls(path: Option<String>) -> crate::Result<()> {
+pub async fn ls() -> crate::Result<()> {
   let lapse = open_lapse()?;
-  let tree = lapse.get_resource_tree(Resource::Scripts, path)?;
+  let runner = lapse.load_runner().await?;
 
-  let flatlist_config = FlatTreeConfig::default().include_dirs(true);
-  output_tree(&tree, flatlist_config);
+  let scripts = runner.scripts.borrow();
+  let all_entries = scripts.all();
+
+  for (entry_name, _) in all_entries {
+    println!("{}", entry_name.cyan());
+  }
 
   Ok(())
 }

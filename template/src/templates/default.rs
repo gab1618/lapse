@@ -25,11 +25,6 @@ impl Default for LapsePreset {
         ".gitignore".to_string(),
         include_str!("../../templates/default/gitignore").to_string(),
       ),
-      File(
-        "scripts/.luarc.json".to_string(),
-        include_str!("../../templates/default/scripts/.luarc.json").to_string(),
-      ),
-      Dir("scripts/typings".to_string()),
       Dir("lua".to_string()),
       File(
         "lua/init.lua".to_string(),

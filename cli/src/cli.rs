@@ -86,8 +86,5 @@ pub enum ScriptCommand {
     script: String,
   },
   /// Lists all scripts
-  Ls {
-    /// The base path to list from
-    path: Option<String>,
-  },
+  Ls,
 }

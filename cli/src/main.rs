@@ -1,5 +1,4 @@
 mod cli;
-mod collection;
 mod command;
 mod completion;
 mod error;
@@ -63,8 +62,8 @@ async fn entrypoint() -> error::Result<()> {
       ScriptCommand::Run { script } => {
         command::script::run(&script).await?;
       }
-      ScriptCommand::Ls { path } => {
-        command::script::ls(path)?;
+      ScriptCommand::Ls => {
+        command::script::ls().await?;
       }
     },
     Command::Log { entry, body } => command::log::log(entry, body)?,

@@ -42,4 +42,7 @@ impl ScriptRegistry {
   pub fn get(&self, name: &str) -> Option<&Function> {
     self.0.get(name)
   }
+  pub fn all(&self) -> &HashMap<String, Function> {
+    &self.0
+  }
 }
